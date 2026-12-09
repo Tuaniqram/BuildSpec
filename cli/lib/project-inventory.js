@@ -1,4 +1,4 @@
-import { readFile, readdir, stat } from "node:fs/promises";
+import { workspaceReadFile, workspaceReaddir, workspaceStat } from "./workspace-filesystem.js";
 import path from "node:path";
 import { validateProjectConfigFile } from "./config-validation.js";
 import { runDiagnostics } from "./workspace-diagnostics.js";
@@ -26,9 +26,9 @@ function normalize(value) {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 
-async function isFile(absolutePath) {
+async function isFile(target, relativePath) {
   try {
-    return (await stat(absolutePath)).isFile();
+    return (await workspaceStat(target, relativePath)).isFile();
   } catch {
     return false;
   }
@@ -48,10 +48,10 @@ function readAdrMetadata(content) {
 }
 
 async function collectDecisions(target) {
-  const directory = path.join(target, ".architect", "decisions");
+  const directory = ".architect/decisions";
   let entries;
   try {
-    entries = await readdir(directory, { withFileTypes: true });
+    entries = await workspaceReaddir(target, directory, { withFileTypes: true });
   } catch {
     return [];
   }
@@ -66,7 +66,7 @@ async function collectDecisions(target) {
     const relative = path.posix.join(".architect", "decisions", name);
     let content;
     try {
-      content = await readFile(path.join(directory, name), "utf8");
+      content = await workspaceReadFile(target, path.posix.join(directory, name), "utf8");
     } catch {
       decisions.push({ id: name.match(/^ADR-\d+/i)?.[0].toUpperCase() || name, title: name, path: relative, status: "unreadable" });
       continue;
@@ -89,7 +89,7 @@ async function collectDecisions(target) {
  */
 export async function collectProjectInventory(target) {
   const absoluteTarget = path.resolve(target);
-  const workspaceInitialized = await isDirectory(path.join(absoluteTarget, ".architect"));
+  const workspaceInitialized = await isDirectory(absoluteTarget, ".architect");
   const configResult = await validateProjectConfigFile(absoluteTarget).catch((error) => ({
     status: "unreadable",
     errors: [error.message]
@@ -97,7 +97,7 @@ export async function collectProjectInventory(target) {
 
   const artifacts = [];
   for (const artifact of ARTIFACTS) {
-    const found = await isFile(path.join(absoluteTarget, artifact.path));
+    const found = await isFile(absoluteTarget, artifact.path);
     artifacts.push({
       path: artifact.path,
       category: artifact.category,
@@ -148,9 +148,9 @@ export async function collectProjectInventory(target) {
   };
 }
 
-async function isDirectory(absolutePath) {
+async function isDirectory(target, relativePath) {
   try {
-    return (await stat(absolutePath)).isDirectory();
+    return (await workspaceStat(target, relativePath)).isDirectory();
   } catch {
     return false;
   }
