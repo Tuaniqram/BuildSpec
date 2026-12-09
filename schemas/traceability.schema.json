@@ -33,6 +33,7 @@
       "type": "object",
       "required": ["id", "title", "source"],
       "properties": {
+        "id": { "type": "string", "pattern": "^(REQ|COMP|ADR|TASK|TEST)-[0-9]{3,}$" },
         "title": { "type": "string", "minLength": 1 },
         "source": {
           "type": "string",
