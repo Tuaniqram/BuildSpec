@@ -26,6 +26,7 @@ test("init creates a complete workspace and doctor accepts it", async () => {
       "AGENTS.md",
       "CLAUDE.md",
       ".architect/project.yaml",
+      ".architect/PROJECT_CONTEXT.md",
       ".architect/framework/core/orchestrator.md",
       ".architect/framework/core/approval-policy.md",
       ".architect/templates/project/WORKSPACE.md",
