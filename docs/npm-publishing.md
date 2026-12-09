@@ -1,27 +1,33 @@
 # Publishing the BuildSpec CLI to npm
 
-The CLI source and package metadata are in this repository. Publishing to npm is a separate release step and requires an npm account with permission to publish under the `@tuaniqram` scope.
+BuildSpec 0.2.0 includes the CLI source and npm package metadata. Publishing to npm is a separate release step and requires an npm account with permission to publish under the `@tuaniqram` scope.
 
 ## Pre-publish checklist
 
 1. Confirm that the npm account controls the `@tuaniqram` scope. A GitHub username does not automatically grant an npm scope.
-2. Confirm the package name is available: `npm view @tuaniqram/buildspec`.
-3. Clone the repository and inspect the exact files included in the package.
-4. Run the structural validator and unit tests.
-5. Test the package contents locally with `npm pack --dry-run`.
-6. Test the CLI in a clean temporary project.
-7. Review the README, license, version and package metadata.
+2. Confirm package availability and access: `npm view @tuaniqram/buildspec`.
+3. Clone the repository and inspect the exact package contents.
+4. Run all local checks:
+   ```bash
+   python scripts/validate-framework.py
+   python -m unittest discover -s tests -v
+   npm test
+   npm pack --dry-run
+   ```
+5. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor` and `buildspec update`.
+6. Confirm the package contains the CLI, framework, templates, schemas, agent instruction files, README and license.
+7. Confirm the version is synchronized in `package.json`, `VERSION` and `templates/project/project.yaml`.
 
 ## Publish
 
-After authenticating with npm and confirming the scope:
+Only after all checks pass and scope ownership is confirmed:
 
 ```bash
 npm login
 npm publish --access public
 ```
 
-Publishing is intentionally not automated by this repository yet. Do not commit npm access tokens or other credentials.
+Publishing is intentionally not automated by this repository. Do not commit npm access tokens or other credentials.
 
 ## Verify
 
@@ -29,6 +35,8 @@ Publishing is intentionally not automated by this repository yet. Do not commit 
 npm view @tuaniqram/buildspec version
 npx @tuaniqram/buildspec --version
 npx @tuaniqram/buildspec init my-project
+cd my-project
+npx @tuaniqram/buildspec doctor
 ```
 
-A package version is immutable once published. Increment the version in `package.json` before each subsequent release.
+A package version is immutable once published. Increment the version in `package.json` and synchronize the release metadata before each subsequent release.
