@@ -90,19 +90,21 @@ test("unknown endpoints, wrong endpoint categories, duplicate IDs and duplicate 
   const manifest = emptyManifest();
   manifest.artifacts.requirements.push(
     { id: "REQ-001", title: "One", source: "one.md" },
-    { id: "REQ-001", title: "Duplicate", source: "two.md" }
+    { id: "REQ-001", title: "Duplicate", source: "two.md" },
+    { id: "REQ-002", title: "Unique requirement", source: "three.md" }
   );
   manifest.artifacts.components.push({ id: "COMP-001", title: "Component", source: "component.md" });
   manifest.artifacts.tasks.push({ id: "TASK-001", title: "Task", source: "task.md" });
   manifest.relationships = [
     { from: "REQ-001", to: "COMP-001", type: "satisfied_by" },
     { from: "REQ-404", to: "COMP-001", type: "satisfied_by" },
-    { from: "REQ-001", to: "TASK-001", type: "satisfied_by" },
+    { from: "REQ-002", to: "TASK-001", type: "satisfied_by" },
     { from: "REQ-001", to: "COMP-001", type: "satisfied_by" }
   ];
   const result = analyzeTraceability(manifest);
   const codes = result.diagnostics.map((item) => item.code);
   assert.ok(codes.includes("TRACE_DUPLICATE_ID"));
+  assert.ok(codes.includes("TRACE_AMBIGUOUS_ARTIFACT"));
   assert.ok(codes.includes("TRACE_UNKNOWN_ARTIFACT"));
   assert.ok(codes.includes("TRACE_INVALID_ENDPOINT_CATEGORY"));
   assert.ok(codes.includes("TRACE_DUPLICATE_RELATIONSHIP"));
