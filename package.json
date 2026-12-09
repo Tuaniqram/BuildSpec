@@ -1,6 +1,6 @@
 {
-  "name": "@tuaniqram/buildspec",
-  "version": "0.2.0",
+  "name": "buildspec",
+  "version": "0.3.0",
   "description": "An architecture-first engineering framework for AI-assisted software development",
   "license": "MIT",
   "type": "module",
@@ -39,6 +39,10 @@
     "software-architecture",
     "coding-agents",
     "engineering-framework",
+    "claude-code",
+    "openai-codex",
+    "cursor",
+    "github-copilot",
     "cli"
   ],
   "repository": {
