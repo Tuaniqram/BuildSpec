@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.5.0 — Project intelligence and traceability
+
+### Project inventory
+- Add `buildspec status` with deterministic text and versioned JSON output.
+- Inventory known project artifacts and ADR metadata without inferring implementation progress.
+- Reuse workspace diagnostics and report unsafe external artifact paths.
+
+### Traceability
+- Add an optional v1 YAML traceability manifest and JSON Schema.
+- Define stable artifact identifiers for requirements (`REQ`), components (`COMP`), decisions (`ADR`), tasks (`TASK`) and tests (`TEST`).
+- Define explicit `satisfied_by`, `governed_by`, `implemented_by` and `verified_by` relationships.
+- Add `buildspec trace` with global ID checks, endpoint/category validation, duplicate-link detection, requirement coverage and verification coverage.
+- Add `--strict` mode for incomplete requirement or verification links.
+- Keep empty coverage denominators as `N/A`; invalid links never count.
+
+### Architecture map and agent handoff
+- Add `buildspec map` with deterministic graph nodes, valid relationship edges, connected groups and JSON output.
+- Add `buildspec handoff` to generate an evidence-linked implementation briefing for coding agents.
+- Include only ADRs with explicitly accepted status and a recorded approver in the approved-decision section.
+- Refuse to overwrite existing handoff files and constrain output paths to the workspace.
+
+### Safety and compatibility
+- Centralize canonical workspace path checks for reads and directory scans.
+- Reject paths and symbolic links that resolve outside the workspace; allow links whose targets remain inside.
+- Keep traceability optional and preserve compatibility with 0.3.0 and 0.4.0 workspaces.
+- Add regression tests for symlink containment, traceability validation, graph traversal, handoff generation and packed-package smoke tests.
+
+### Known limitations
+- Traceability coverage measures declared structural links, not semantic requirement satisfaction.
+- A test artifact link does not prove that a test ran or passed.
+- Filesystem containment is best-effort and does not protect against concurrent filesystem mutation (TOCTOU).
+- Anchor existence is not validated.
+
 ## 0.4.0 — Configuration validation, diagnostics, onboarding and architecture validation
 
 ### Architecture validation (PR 4)
