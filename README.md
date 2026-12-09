@@ -65,7 +65,7 @@ For existing repositories, use [Stack adoption guidance](docs/stack-adoption.md)
 
 ## Project intelligence and traceability
 
-BuildSpec 0.5.0 adds deterministic project inventory and explicit traceability across requirements, architecture, implementation tasks and tests. The traceability manifest is optional; existing projects remain valid without it.
+BuildSpec 0.5.0 introduced deterministic project inventory and explicit traceability across requirements, architecture, implementation tasks and tests. The traceability manifest is optional; existing projects remain valid without it.
 
 - `status` inventories known artifacts, ADR records and diagnostics without inferring implementation progress.
 - `trace` validates manifest IDs and relationships, then reports requirement and verification coverage. Use `--strict` to fail on incomplete required links.
@@ -125,7 +125,7 @@ Agents may investigate and recommend. They must not silently approve their own c
 
 ## Project status
 
-**Version 0.5.0 — Project inventory, traceability validation, architecture mapping and agent handoff.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
+**Version 0.5.1 — release alignment for the latest GitHub main branch, including updated documentation, onboarding and validation safeguards.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
 
 ## Contributing
 

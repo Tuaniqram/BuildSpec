@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 — Release alignment
+
+- Align the npm package contents with the latest merged `main` branch, including the PR #15 documentation, onboarding and packaging safeguards.
+- Synchronize package, lockfile, CLI-generated project metadata and release version files at `0.5.1`.
+- Preserve the v0.5.0 feature set and existing workspace/schema compatibility; no new CLI behavior or schema migration is introduced.
+
+
 ## 0.5.0 — Project intelligence and traceability
 
 ### Project inventory
