@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 — Change impact analysis
+
+- Add `buildspec impact <artifact-id> [directory] [--format text|json]` to inspect artifacts structurally connected to a selected artifact.
+- Use deterministic breadth-first search to report shortest relationship paths, declared relationship types and forward/reverse traversal direction.
+- Support text and JSON reports, branches, cycles, isolated artifacts, and explicit errors for missing/invalid manifests or unknown IDs.
+- Keep impact analysis read-only and evidence-based: connectivity is not proof of semantic impact, approval, implementation progress or test completion.
+- Preserve traceability manifest schema version 1, existing workspace compatibility and the optional-manifest behavior of all other commands. No new runtime dependencies or migrations.
+
 ## 0.5.1 — Release alignment
 
 - Align the npm package contents with the latest merged `main` branch, including the PR #15 documentation, onboarding and packaging safeguards.
