@@ -1,0 +1,14 @@
+# Optional BuildSpec traceability manifest.
+# Paths in artifact "source" fields are relative to the workspace root.
+# Add explicit relationships only; BuildSpec does not infer links.
+
+schema_version: 1
+
+artifacts:
+  requirements: []
+  components: []
+  decisions: []
+  tasks: []
+  tests: []
+
+relationships: []
