@@ -1,4 +1,4 @@
-import { open, readFile, readdir, realpath, stat, unlink } from "node:fs/promises";
+import { mkdir, open, readFile, readdir, realpath, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 
 function boundaryError(relative) {
@@ -118,7 +118,7 @@ export async function workspaceMkdir(workspaceRoot, relativePath) {
   for (const segment of segments) {
     const candidate = path.join(current, segment);
     try {
-      await (await import("node:fs/promises")).mkdir(candidate);
+      await mkdir(candidate);
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
     }
