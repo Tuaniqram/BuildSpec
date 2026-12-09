@@ -159,6 +159,7 @@ export async function validateProjectConfigFile(target) {
   return {
     status: "valid",
     errors: [],
+    data: parsed.data,
     schemaVersion: hasSchemaVersion ? parsed.data.schema_version : DEFAULT_SCHEMA_VERSION,
     legacy: !hasSchemaVersion
   };

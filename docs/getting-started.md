@@ -94,7 +94,7 @@ Run:
 npx buildspec doctor
 ```
 
-`doctor` diagnoses the workspace: it checks essential files and directories, flags empty critical files, verifies the workspace schema copy is valid JSON, and validates `.architect/project.yaml` against the project schema. It reports YAML syntax errors with line and column information and property-level validation errors. Each diagnostic has a severity (`ERROR`, `WARNING`, `INFO`) plus a suggested fix. Errors exit non-zero; warnings alone do not. Validation never modifies your files.
+`doctor` diagnoses the workspace: it checks essential files and directories, flags empty critical files, verifies the workspace schema copy is valid JSON, validates `.architect/project.yaml` against the project schema, and runs deterministic architecture checks (stage-appropriate artifacts, unresolved decisions and broken references). It reports YAML syntax errors with line and column information and property-level validation errors. Each diagnostic has a severity (`ERROR`, `WARNING`, `INFO`) plus a suggested fix. Errors exit non-zero; warnings alone do not. Validation never modifies your files. See [Architecture validation](architecture-validation.md) for the checks and severities.
 
 When adopting a newer BuildSpec release:
 
@@ -113,6 +113,7 @@ Initialize BuildSpec in the repository root only after checking for existing `AG
 
 - [Agent setup](agent-setup.md)
 - [Templates](templates.md)
+- [Architecture validation](architecture-validation.md)
 - [Stack adoption guidance](stack-adoption.md)
 - [Framework architecture](architecture.md)
 - [Workflow reference](workflows.md)
