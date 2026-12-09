@@ -38,6 +38,24 @@ BuildSpec is model- and vendor-agnostic. It is designed to work with Claude Code
 - `examples/` — illustrative project material.
 - `scripts/`, `tests/` — validation utilities and tests.
 
+## Install with npx
+
+BuildSpec includes a lightweight Node.js CLI (Node.js 18+).
+
+```bash
+npx @tuaniqram/buildspec init my-project
+cd my-project
+npx @tuaniqram/buildspec doctor
+```
+
+To add newly introduced framework files later without overwriting existing project files:
+
+```bash
+npx @tuaniqram/buildspec update
+```
+
+The initializer creates root agent instructions and a project-local `.architect/` workspace containing the framework, templates, schemas and starter configuration. Existing destination paths are preserved. Review changes before adopting framework updates into customized project artifacts.
+
 ## Quick start
 
 1. Copy `AGENTS.md` into your application repository.
