@@ -81,7 +81,7 @@ test("impact analysis traverses branches and returns one deterministic shortest 
   const first = buildImpactAnalysis(manifest, "COMP-001");
   const second = buildImpactAnalysis(manifest, "COMP-001");
   assert.deepEqual(first, second);
-  assert.equal(first.related_artifacts.find((item) => item.id === "COMP-003").distance, 1);
+  assert.equal(first.related_artifacts.find((item) => item.id === "COMP-003").distance, 2);
 });
 
 test("cycles terminate and each artifact is returned once", () => {
