@@ -304,6 +304,8 @@ if (command === "--version" || command === "-v") {
   await update();
 } else if (command === "status") {
   await status(args.slice(1));
+} else if (command === "trace") {
+  await trace(args.slice(1));
 } else {
   console.error(`Unknown command: ${command}\n`);
   help();
