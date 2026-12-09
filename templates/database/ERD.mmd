@@ -1,0 +1,17 @@
+erDiagram
+    ORGANIZATION ||--o{ MEMBERSHIP : has
+    USER ||--o{ MEMBERSHIP : joins
+    ORGANIZATION {
+        string id PK
+        string name
+    }
+    USER {
+        string id PK
+        string email UK
+    }
+    MEMBERSHIP {
+        string id PK
+        string organization_id FK
+        string user_id FK
+        string role
+    }
