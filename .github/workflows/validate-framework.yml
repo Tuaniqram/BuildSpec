@@ -55,8 +55,8 @@ jobs:
             exit 1
           fi
           mkdir -p "$tmp/project/.architect/requirements" "$tmp/project/.architect/architecture" "$tmp/project/.architect/traceability"
-          printf '# Requirement\\n' > "$tmp/project/.architect/requirements/PRD.md"
-          printf '# Architecture\\n' > "$tmp/project/.architect/architecture/ARCHITECTURE.md"
+          printf '# Requirement\n' > "$tmp/project/.architect/requirements/PRD.md"
+          printf '# Architecture\n' > "$tmp/project/.architect/architecture/ARCHITECTURE.md"
           cat > "$tmp/project/.architect/traceability/traceability.yaml" <<'YAML'
           schema_version: 1
           artifacts:
