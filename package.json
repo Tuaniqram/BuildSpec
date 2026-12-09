@@ -18,12 +18,21 @@
     "framework/",
     "templates/",
     "schemas/",
+    "integrations/",
+    "docs/",
+    "examples/",
     "AGENTS.md",
     "CLAUDE.md",
     "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
     "LICENSE",
     "VERSION"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "ai-assisted-development",
     "vibe-coding",
