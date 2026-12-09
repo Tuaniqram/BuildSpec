@@ -1,0 +1,19 @@
+buildspec_version: "0.1.0"
+project:
+  name: "your-project"
+  purpose: ""
+  stage: "discovery"
+  status: "draft"
+stakeholders: []
+constraints:
+  budget: "unknown"
+  timeline: "unknown"
+  hosting: "undecided"
+  technology: []
+  privacy: []
+decisions:
+  architecture_style: "undecided"
+governance:
+  require_architecture_approval: true
+  require_destructive_migration_approval: true
+  require_security_boundary_approval: true
