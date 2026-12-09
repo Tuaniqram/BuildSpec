@@ -105,6 +105,15 @@ test("handoff CLI creates output and refuses to overwrite an existing file", asy
   } finally { await rm(target, { recursive: true, force: true }); }
 });
 
+test("handoff CLI creates safe custom output paths inside the workspace", async () => {
+  const target = await workspace();
+  try {
+    const result = spawnSync(process.execPath, [CLI, "handoff", target, "--output", ".architect/reports/HANDOFF.md"], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(await readFile(path.join(target, ".architect/reports/HANDOFF.md"), "utf8"), /Implementation Handoff/);
+  } finally { await rm(target, { recursive: true, force: true }); }
+});
+
 test("handoff CLI rejects output paths outside the workspace", async () => {
   const target = await workspace();
   try {
