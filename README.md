@@ -38,23 +38,25 @@ BuildSpec is model- and vendor-agnostic. It is designed to work with Claude Code
 - `examples/` — illustrative project material.
 - `scripts/`, `tests/` — validation utilities and tests.
 
-## Install with npx
+## CLI preview (npm publication pending)
 
-BuildSpec includes a lightweight Node.js CLI (Node.js 18+).
+The repository now contains a Node.js 18+ CLI. The npm package has **not yet been published**, so the following registry command is not available yet:
 
 ```bash
 npx @tuaniqram/buildspec init my-project
-cd my-project
-npx @tuaniqram/buildspec doctor
 ```
 
-To add newly introduced framework files later without overwriting existing project files:
+To try the CLI from a local clone:
 
 ```bash
-npx @tuaniqram/buildspec update
+git clone https://github.com/Tuaniqram/BuildSpec.git
+cd BuildSpec
+node cli/buildspec.js init ../my-project
+cd ../my-project
+node ../BuildSpec/cli/buildspec.js doctor .
 ```
 
-The initializer creates root agent instructions and a project-local `.architect/` workspace containing the framework, templates, schemas and starter configuration. Existing destination paths are preserved. Review changes before adopting framework updates into customized project artifacts.
+The CLI supports `init`, `doctor` and `update`. It preserves existing destination files rather than overwriting project customizations. See [npm publishing instructions](docs/npm-publishing.md) for the release process.
 
 ## Quick start
 
