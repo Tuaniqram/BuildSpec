@@ -129,7 +129,7 @@ Agents may investigate and recommend. They must not silently approve their own c
 
 ## Project status
 
-**Version 0.5.1 — release alignment for the latest GitHub main branch, including updated documentation, onboarding and validation safeguards.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
+**Version 0.6.0 — adds deterministic change impact analysis across explicitly linked requirements, components, decisions, tasks and tests.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
 
 ## Contributing
 
