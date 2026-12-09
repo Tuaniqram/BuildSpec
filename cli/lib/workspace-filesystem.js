@@ -1,4 +1,4 @@
-import { readFile, readdir, realpath, stat } from "node:fs/promises";
+import { open, readFile, readdir, realpath, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 
 function boundaryError(relative) {
@@ -42,4 +42,47 @@ export async function workspaceReadFile(workspaceRoot, relativePath, options = "
 
 export async function workspaceReaddir(workspaceRoot, relativePath, options = { withFileTypes: true }) {
   return readdir(await resolveWorkspacePath(workspaceRoot, relativePath), options);
+}
+
+
+/**
+ * Create a new workspace file without overwriting an existing file or link.
+ * The parent directory must already exist and resolve inside the workspace.
+ */
+export async function workspaceWriteFileExclusive(workspaceRoot, relativePath, content) {
+  if (
+    typeof relativePath !== "string" ||
+    relativePath.length === 0 ||
+    relativePath.includes("\\\\") ||
+    relativePath.includes("\\0") ||
+    path.posix.isAbsolute(relativePath) ||
+    path.win32.isAbsolute(relativePath)
+  ) {
+    throw boundaryError(relativePath);
+  }
+
+  const segments = relativePath.split("/");
+  if (segments.some((segment) => segment === "" || segment === "." || segment === "..") || path.posix.normalize(relativePath) !== relativePath) {
+    throw boundaryError(relativePath);
+  }
+
+  const parentRelative = path.posix.dirname(relativePath);
+  const filename = path.posix.basename(relativePath);
+  const parent = await resolveWorkspacePath(workspaceRoot, parentRelative);
+  const destination = path.join(parent, filename);
+  let handle;
+  try {
+    handle = await open(destination, "wx");
+    await handle.writeFile(content, "utf8");
+  } catch (error) {
+    try {
+      await unlink(destination);
+    } catch {
+      // The destination may not have been created.
+    }
+    throw error;
+  } finally {
+    await handle?.close();
+  }
+  return destination;
 }
