@@ -6,7 +6,7 @@
 - Do not include unnecessary personal or sensitive data.
 - Record unknown values as unknown or undecided rather than guessing.
 - Keep consequential decisions in ADRs with status, rationale and owner.
-- Validate configuration against `schemas/project.schema.json`.
+- Run `npx buildspec doctor` to validate configuration against the schema bundled with the installed CLI. The workspace copy is checked for JSON integrity only.
 
 ## Version fields
 

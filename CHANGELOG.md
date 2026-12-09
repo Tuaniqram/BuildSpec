@@ -2,6 +2,13 @@
 
 ## Unreleased — 0.4.0 (development)
 
+### Onboarding and agent instructions (PR 3)
+- Add `.architect/START_HERE.md`, a concise generated onboarding guide, and surface it from `init` output.
+- Strengthen the canonical `AGENTS.md` (requirements before implementation, human approval, validation against acceptance criteria, test evidence, preserving user customizations); keep `CLAUDE.md` and integration guides as pointers to it instead of duplicated rules.
+- Add OpenCode integration guidance and list OpenCode in agent setup and the README, without overclaiming capabilities.
+- Fix contradictory or stale guidance: the generic integration no longer says to copy `AGENTS.md`, `WORKSPACE.md` no longer says to create `.architect/`, and configuration/publishing docs clarify schema authority and version bumping.
+- Add a templates index and onboarding tests. `START_HERE.md` remains optional for `doctor`; the eight required-file checks are unchanged.
+
 ### Doctor diagnostics (PR 2)
 - Upgrade `doctor` into a read-only workspace diagnostic report with severity levels (`ERROR`, `WARNING`, `INFO`), affected file/property, explanation and suggested fix for every diagnostic.
 - Add file-integrity checks for essential directories, missing/empty critical files, and the workspace schema copy's JSON integrity (distinct from configuration validation against the bundled schema).

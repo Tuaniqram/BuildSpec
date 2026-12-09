@@ -9,7 +9,7 @@ The public package is named `buildspec`. The GitHub repository is the source of 
    npm view buildspec version
    npm view buildspec dist-tags
    ```
-2. Increment the version in `package.json`, `VERSION`, `templates/project/project.yaml`, `schemas/project.schema.json` and version assertions in tests.
+2. Increment the release version in `package.json`, `VERSION`, `templates/project/project.yaml` (the generated `buildspec_version`) and version assertions in tests. Do not change `schema_version` or the project schema unless the configuration contract itself changes.
 3. Run all local checks:
    ```bash
    python scripts/validate-framework.py

@@ -24,10 +24,11 @@ npx buildspec doctor
 
 Then:
 
-1. Review `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
-2. Ask your coding agent to read the root `AGENTS.md`.
-3. Ask it to follow `.architect/framework/workflows/01-initialize.md`.
-4. Confirm the problem, users, scope and constraints before approving architecture or implementation.
+1. Open `.architect/START_HERE.md` for a short orientation.
+2. Review `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
+3. Ask your coding agent to read the root `AGENTS.md`.
+4. Ask it to follow `.architect/framework/workflows/01-initialize.md`.
+5. Confirm the problem, users, scope and constraints before approving architecture or implementation.
 
 For an existing repository, initialize in the repository root after reviewing the current files. BuildSpec adds missing files and preserves existing project customizations.
 
@@ -44,9 +45,9 @@ For an existing repository, initialize in the repository root after reviewing th
 
 ## Works with your coding agent
 
-BuildSpec is model- and vendor-agnostic. It is designed to work with Claude Code, OpenAI Codex, Cursor, GitHub Copilot and other agents that can read repository instructions and Markdown files.
+BuildSpec is model- and vendor-agnostic. It is designed to work with Claude Code, OpenCode, OpenAI Codex, Cursor, GitHub Copilot and other agents that can read repository instructions and Markdown files.
 
-- `AGENTS.md` is the shared agent entry point.
+- `AGENTS.md` is the shared, canonical agent entry point.
 - `CLAUDE.md` points Claude Code to the canonical instructions.
 - `.architect/` contains project context, workflows, templates, schemas and integration guidance.
 
@@ -105,7 +106,7 @@ Agents may investigate and recommend. They must not silently approve their own c
 
 ## Project status
 
-**Version 0.3.0 — Developer experience and adoption guides.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It is engineering guidance, not a substitute for qualified security, legal or domain review.
+**v0.4.0 development — Onboarding and agent instructions.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. The latest stable published release is 0.3.0. It is engineering guidance, not a substitute for qualified security, legal or domain review.
 
 ## Contributing
 

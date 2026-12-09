@@ -25,11 +25,14 @@ npx buildspec doctor
 
 The CLI adds:
 
-- `AGENTS.md` and `CLAUDE.md` at the project root.
+- `AGENTS.md` and `CLAUDE.md` at the project root. `AGENTS.md` is the canonical agent instruction set.
 - `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
+- `.architect/START_HERE.md` — a short, project-local orientation.
 - Framework workflows, specialist guidance, templates, schemas and integration notes under `.architect/`.
 
 Existing files are preserved. If a destination file already exists and differs from the incoming file, the CLI reports that it was preserved rather than overwriting it.
+
+**Start with `.architect/START_HERE.md`.** It summarises the generated structure and a practical first-10-minutes flow.
 
 ## 2. Complete the project context
 
@@ -109,6 +112,7 @@ Initialize BuildSpec in the repository root only after checking for existing `AG
 ## Next
 
 - [Agent setup](agent-setup.md)
+- [Templates](templates.md)
 - [Stack adoption guidance](stack-adoption.md)
 - [Framework architecture](architecture.md)
 - [Workflow reference](workflows.md)

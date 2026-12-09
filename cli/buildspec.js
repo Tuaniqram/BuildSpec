@@ -97,7 +97,8 @@ async function init() {
     [".architect/templates", path.join(PACKAGE_ROOT, "templates")],
     [".architect/schemas", path.join(PACKAGE_ROOT, "schemas")],
     [".architect/integrations", path.join(PACKAGE_ROOT, "integrations")],
-    [".architect/PROJECT_CONTEXT.md", path.join(PACKAGE_ROOT, "templates", "project", "PROJECT_CONTEXT.md")]
+    [".architect/PROJECT_CONTEXT.md", path.join(PACKAGE_ROOT, "templates", "project", "PROJECT_CONTEXT.md")],
+    [".architect/START_HERE.md", path.join(PACKAGE_ROOT, "templates", "project", "START_HERE.md")]
   ];
 
   let added = 0;
@@ -113,7 +114,12 @@ async function init() {
   );
 
   console.log(`\nBuildSpec initialized in ${target}. Added ${added} files.`);
+  console.log("\nWhat was created:");
+  console.log("  AGENTS.md, CLAUDE.md");
+  console.log("  .architect/project.yaml, .architect/PROJECT_CONTEXT.md, .architect/START_HERE.md");
+  console.log("  .architect/framework/, .architect/templates/, .architect/schemas/, .architect/integrations/");
   console.log("\nNext steps:");
+  console.log("  0. Start here: open .architect/START_HERE.md");
   console.log("  1. Edit .architect/project.yaml and .architect/PROJECT_CONTEXT.md.");
   console.log("  2. Run: npx buildspec doctor");
   console.log("  3. Ask your coding agent to read AGENTS.md and follow .architect/framework/workflows/01-initialize.md.");
@@ -141,7 +147,8 @@ async function update() {
     [".architect/schemas", path.join(PACKAGE_ROOT, "schemas")],
     [".architect/integrations", path.join(PACKAGE_ROOT, "integrations")],
     [".architect/project.yaml", path.join(PACKAGE_ROOT, "templates", "project", "project.yaml")],
-    [".architect/PROJECT_CONTEXT.md", path.join(PACKAGE_ROOT, "templates", "project", "PROJECT_CONTEXT.md")]
+    [".architect/PROJECT_CONTEXT.md", path.join(PACKAGE_ROOT, "templates", "project", "PROJECT_CONTEXT.md")],
+    [".architect/START_HERE.md", path.join(PACKAGE_ROOT, "templates", "project", "START_HERE.md")]
   ];
 
   let added = 0;

@@ -1,7 +1,7 @@
 # Claude Code Instructions
 
-Follow the repository's `AGENTS.md` as the canonical project instruction set.
+Follow the repository's `AGENTS.md` as the canonical project instruction set. Do not duplicate or override its rules here.
 
-Before work, inspect `.architect/` for approved requirements, architecture, ADRs and task context. Respect approval gates. Do not silently change architecture, data relationships, security boundaries or external dependencies.
+Claude Code should also read `.architect/project.yaml`, `.architect/PROJECT_CONTEXT.md` and the approved artifacts relevant to the current task. Respect the approval gates in `.architect/framework/core/approval-policy.md`.
 
-For each task, implement only the requested scope, run relevant tests, and report evidence, deviations and remaining risks.
+For each task, implement only the approved scope, run the relevant checks, and report the actual commands and observed results, deviations and remaining risks.

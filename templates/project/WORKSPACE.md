@@ -1,12 +1,13 @@
 # Project Workspace
 
-Create a project-specific `.architect/` directory without overwriting existing files.
+The `.architect/` workspace was created by `buildspec init`. Add only the artifacts your project needs; do not create empty directories just to match this sketch.
 
 Suggested structure:
 ```text
 .architect/
 ├── project.yaml
 ├── PROJECT_CONTEXT.md
+├── START_HERE.md
 ├── requirements/
 ├── architecture/
 ├── decisions/
@@ -18,4 +19,4 @@ Suggested structure:
 └── audits/
 ```
 
-Only create artifacts needed by the project. Keep secrets and sensitive personal data out of this workspace.
+Keep secrets and sensitive personal data out of this workspace. See `.architect/START_HERE.md` for the recommended first steps and `.architect/templates/` for reusable artifacts.
