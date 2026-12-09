@@ -53,8 +53,8 @@ export async function workspaceWriteFileExclusive(workspaceRoot, relativePath, c
   if (
     typeof relativePath !== "string" ||
     relativePath.length === 0 ||
-    relativePath.includes("\\\\") ||
-    relativePath.includes("\\0") ||
+    relativePath.includes(String.fromCharCode(92)) ||
+    relativePath.includes(String.fromCharCode(0)) ||
     path.posix.isAbsolute(relativePath) ||
     path.win32.isAbsolute(relativePath)
   ) {
