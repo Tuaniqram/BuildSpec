@@ -96,14 +96,23 @@ export async function collectProjectInventory(target) {
   }));
 
   const artifacts = [];
+  const artifactDiagnostics = [];
   for (const artifact of ARTIFACTS) {
-    const found = await isFile(absoluteTarget, artifact.path);
-    artifacts.push({
-      path: artifact.path,
-      category: artifact.category,
-      required: artifact.required,
-      state: found ? "found" : "missing"
-    });
+    let state = "missing";
+    try {
+      state = (await workspaceStat(absoluteTarget, artifact.path)).isFile() ? "found" : "missing";
+    } catch (error) {
+      if (error.code === "EWORKSPACEBOUNDARY") {
+        state = "unsafe";
+        artifactDiagnostics.push({
+          severity: "ERROR", scope: "filesystem", category: null, target: artifact.path,
+          problem: "Artifact path resolves outside the workspace and was not read.",
+          why: "BuildSpec limits workspace inspection to paths contained by the project root.",
+          fix: "Replace the external symbolic link with a workspace-contained file."
+        });
+      }
+    }
+    artifacts.push({ path: artifact.path, category: artifact.category, required: artifact.required, state });
   }
 
   const decisions = await collectDecisions(absoluteTarget);
@@ -130,13 +139,14 @@ export async function collectProjectInventory(target) {
     summary: {
       artifacts_total: artifacts.length,
       artifacts_found: artifacts.filter((artifact) => artifact.state === "found").length,
-      artifacts_missing: artifacts.filter((artifact) => artifact.state === "missing").length,
+      artifacts_missing: artifacts.filter((artifact) => artifact.state !== "found").length,
+      artifacts_unsafe: artifacts.filter((artifact) => artifact.state === "unsafe").length,
       decisions_total: decisions.length,
       decisions_by_status: decisionsByStatus
     },
     artifacts,
     decisions,
-    diagnostics: diagnosticsResult.diagnostics.map((diagnostic) => ({
+    diagnostics: [...diagnosticsResult.diagnostics, ...artifactDiagnostics].map((diagnostic) => ({
       severity: diagnostic.severity,
       scope: diagnostic.scope,
       category: diagnostic.category ?? null,
