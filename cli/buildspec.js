@@ -11,7 +11,7 @@ import { formatTraceabilityReport } from "./lib/traceability-reporter.js";
 import { buildArchitectureMap } from "./lib/architecture-map.js";
 import { formatArchitectureMap } from "./lib/architecture-map-reporter.js";
 import { generateImplementationHandoff } from "./lib/handoff-generator.js";
-import { workspaceWriteFileExclusive } from "./lib/workspace-filesystem.js";
+import { workspaceMkdir, workspaceWriteFileExclusive } from "./lib/workspace-filesystem.js";
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = JSON.parse(await readFile(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -391,6 +391,8 @@ async function handoff(commandArgs) {
 
   const outputPath = options.output || result.outputPath;
   try {
+    const outputDirectory = path.posix.dirname(outputPath);
+    if (outputDirectory !== ".") await workspaceMkdir(options.directory, outputDirectory);
     await workspaceWriteFileExclusive(options.directory, outputPath, result.content);
   } catch (error) {
     if (error.code === "EEXIST") {
