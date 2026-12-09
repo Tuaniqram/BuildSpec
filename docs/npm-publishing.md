@@ -17,8 +17,8 @@ The public package is named `buildspec`. The GitHub repository is the source of 
    npm test
    npm pack --dry-run
    ```
-4. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor` and `buildspec update`. Also verify that customizations are preserved, that invalid configuration fails, and that an unresolved architecture decision produces a non-zero exit code.
-5. Confirm the package contains the CLI, framework, templates, schemas, integration guides, documentation, examples, agent instruction files, README and license.
+4. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor`, `buildspec update`, `buildspec status`, `buildspec trace`, `buildspec map` and `buildspec handoff`. Verify that an absent manifest remains optional, a valid manifest produces deterministic trace/map reports, strict mode fails for incomplete required links, customizations are preserved, invalid configuration fails, and handoff refuses to overwrite an existing file.
+5. Confirm the package contains the CLI, framework, templates, schemas, integration guides, documentation (including traceability, map and handoff guides), examples, agent instruction files, README and license.
 6. Review the GitHub Actions validation workflow.
 
 ## Publish
