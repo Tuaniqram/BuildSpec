@@ -94,12 +94,16 @@ def main() -> int:
     if int(template_schema_version.group(1)) not in SUPPORTED_SCHEMA_VERSIONS:
         print("Starter project.yaml declares an unsupported schema_version.")
         return 1
-    if not re.search(
-        r'^buildspec_version:\s*["\']?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?["\']?\s*$',
+    template_buildspec_version = re.search(
+        r'^buildspec_version:\s*["\']?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)["\']?\s*$',
         project_yaml,
         re.M,
-    ):
+    )
+    if not template_buildspec_version:
         print("Starter project.yaml must declare a valid buildspec_version.")
+        return 1
+    if template_buildspec_version.group(1) != version:
+        print("Starter project.yaml buildspec_version must match package.json.")
         return 1
 
     if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":

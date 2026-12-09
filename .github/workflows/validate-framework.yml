@@ -34,11 +34,12 @@ jobs:
           set -euo pipefail
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
+          version="$(node -p "require('./package.json').version")"
           npm pack --pack-destination "$tmp"
           mkdir -p "$tmp/project" "$tmp/consumer"
-          npm install --prefix "$tmp/consumer" "$tmp/buildspec-0.3.0.tgz"
+          npm install --prefix "$tmp/consumer" "$tmp/buildspec-$version.tgz"
           cli="$tmp/consumer/node_modules/.bin/buildspec"
-          "$cli" --version | grep -Fx "0.3.0"
+          "$cli" --version | grep -Fx "$version"
           "$cli" --help | grep -F "npx buildspec init"
           "$cli" init "$tmp/project"
           "$cli" doctor "$tmp/project"
@@ -47,3 +48,19 @@ jobs:
           test -f "$tmp/consumer/node_modules/buildspec/examples/fastapi-service/README.md"
           test -f "$tmp/consumer/node_modules/buildspec/examples/django-application/README.md"
           test -f "$tmp/consumer/node_modules/buildspec/examples/react-frontend/README.md"
+          # update is additive and must preserve customizations
+          printf '# custom agent rules\n' > "$tmp/project/AGENTS.md"
+          "$cli" update "$tmp/project"
+          grep -Fx '# custom agent rules' "$tmp/project/AGENTS.md"
+          # an unresolved consequential architecture decision must fail
+          printf 'schema_version: 1\nbuildspec_version: "%s"\nproject:\n  name: "demo"\n  stage: "architecture"\ndecisions:\n  architecture_style: "undecided"\ngovernance:\n  require_architecture_approval: true\n  require_destructive_migration_approval: true\n  require_security_boundary_approval: true\n' "$version" > "$tmp/project/.architect/project.yaml"
+          if "$cli" doctor "$tmp/project"; then
+            echo "expected architecture validation to fail for an unresolved decision" >&2
+            exit 1
+          fi
+          # a decided architecture style with baseline artifacts passes
+          mkdir -p "$tmp/project/.architect/requirements" "$tmp/project/.architect/architecture"
+          printf '# PRD\n' > "$tmp/project/.architect/requirements/PRD.md"
+          printf '# Architecture\n' > "$tmp/project/.architect/architecture/ARCHITECTURE.md"
+          printf 'schema_version: 1\nbuildspec_version: "%s"\nproject:\n  name: "demo"\n  stage: "architecture"\ndecisions:\n  architecture_style: "modular-monolith"\ngovernance:\n  require_architecture_approval: true\n  require_destructive_migration_approval: true\n  require_security_boundary_approval: true\n' "$version" > "$tmp/project/.architect/project.yaml"
+          "$cli" doctor "$tmp/project"

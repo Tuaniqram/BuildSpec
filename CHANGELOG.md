@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 0.4.0 (development)
+## 0.4.0 — Configuration validation, diagnostics, onboarding and architecture validation
 
 ### Architecture validation (PR 4)
 - Add deterministic architecture diagnostics to `doctor`: stage-appropriate artifact completeness, conditional data/API/security/deployment artifacts driven by explicit configuration, unresolved `decisions.architecture_style` (ERROR at architecture stage or later), and decision-record checks.
@@ -28,6 +28,19 @@
 - Keep existing v0.3.0 workspaces valid: `schema_version` is optional and omitted legacy files validate against schema version 1.
 - Never rewrite or default invalid configuration; validation is read-only and `doctor` exits non-zero on invalid configuration while retaining all eight required-file checks.
 - Add `yaml` and `ajv` runtime dependencies for safe YAML parsing and schema validation.
+
+### Compatibility and migration
+- No migration is required. Workspaces created by v0.3.0 remain valid: `schema_version` is optional (default `1`) and `buildspec_version` is informational.
+- `npx buildspec update` adds new files without overwriting existing customizations.
+- Adds runtime dependencies `yaml` and `ajv` (installed automatically with the package).
+
+### Breaking changes
+- None identified. The configuration schema contract version remains `1`; `schema_version` and existing configuration files are unchanged.
+
+### Known limitations
+- Architecture validation is deterministic and structural. It does not prove semantic correctness or verify that technical contracts match the implementation.
+- Conditional architecture artifact checks are driven by explicit configuration values and may produce non-fatal warnings.
+- Decision-record checks apply only to existing `.architect/decisions/ADR-*.md` files that use the documented ADR format.
 
 ## 0.3.0 — Developer experience and adoption guides
 - Align the GitHub source package name with the public unscoped npm package, `buildspec`.

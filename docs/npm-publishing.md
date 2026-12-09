@@ -9,7 +9,7 @@ The public package is named `buildspec`. The GitHub repository is the source of 
    npm view buildspec version
    npm view buildspec dist-tags
    ```
-2. Increment the release version in `package.json`, `VERSION`, `templates/project/project.yaml` (the generated `buildspec_version`) and version assertions in tests. Do not change `schema_version` or the project schema unless the configuration contract itself changes.
+2. Increment the release version in `package.json`, `VERSION`, `templates/project/project.yaml` (the generated `buildspec_version`) and version assertions in tests, then update `package-lock.json` (for example with `npm install --package-lock-only`). Do not change `schema_version` or the project schema unless the configuration contract itself changes.
 3. Run all local checks:
    ```bash
    python scripts/validate-framework.py
@@ -17,7 +17,7 @@ The public package is named `buildspec`. The GitHub repository is the source of 
    npm test
    npm pack --dry-run
    ```
-4. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor` and `buildspec update`.
+4. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor` and `buildspec update`. Also verify that customizations are preserved, that invalid configuration fails, and that an unresolved architecture decision produces a non-zero exit code.
 5. Confirm the package contains the CLI, framework, templates, schemas, integration guides, documentation, examples, agent instruction files, README and license.
 6. Review the GitHub Actions validation workflow.
 
@@ -49,6 +49,7 @@ A published version is immutable. If a release has been published with incorrect
 
 ## Release safety
 
+- Publish only from the merged release commit, after explicit maintainer approval.
 - Never publish from an unreviewed working tree.
 - Never publish a version until CI passes.
 - Keep `latest` pointed at the stable release; use prerelease tags for experiments.
