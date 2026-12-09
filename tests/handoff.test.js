@@ -73,7 +73,7 @@ test("handoff without a manifest does not invent project artifacts", async () =>
     const result = await generateImplementationHandoff(target);
     assert.equal(result.status, "valid");
     assert.equal(result.manifestConfigured, false);
-    assert.match(result.content, /No manifest is configured/);
+    assert.match(result.content, /No traceability manifest is configured/);
     assert.doesNotMatch(result.content, /REQ-001/);
   } finally { await rm(target, { recursive: true, force: true }); }
 });
