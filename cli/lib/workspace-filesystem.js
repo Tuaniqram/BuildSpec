@@ -71,14 +71,18 @@ export async function workspaceWriteFileExclusive(workspaceRoot, relativePath, c
   const parent = await resolveWorkspacePath(workspaceRoot, parentRelative);
   const destination = path.join(parent, filename);
   let handle;
+  let created = false;
   try {
     handle = await open(destination, "wx");
+    created = true;
     await handle.writeFile(content, "utf8");
   } catch (error) {
-    try {
-      await unlink(destination);
-    } catch {
-      // The destination may not have been created.
+    if (created) {
+      try {
+        await unlink(destination);
+      } catch {
+        // Best-effort cleanup of a partially written new file.
+      }
     }
     throw error;
   } finally {
