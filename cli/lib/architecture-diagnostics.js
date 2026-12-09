@@ -222,7 +222,7 @@ async function checkConditionalArtifacts(target, config, stage, diagnostics) {
   const privacy = Array.isArray(config?.constraints?.privacy)
     ? config.constraints.privacy.filter((value) => typeof value === "string" && value.trim().length > 0)
     : [];
-  const has = (relative) => fileExists(target, relative);
+  const has = (relative) => fileExists(target, relative, diagnostics);
 
   if (hasSignal(technology, DATABASE_SIGNALS)) {
     const hasDatabase = (await has(".architect/database/DATABASE_DESIGN.md")) || (await has(".architect/database/ERD.mmd"));
