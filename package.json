@@ -1,0 +1,38 @@
+{
+  "name": "@tuaniqram/buildspec",
+  "version": "0.2.0",
+  "description": "An architecture-first engineering framework for AI-assisted software development",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "bin": {
+    "buildspec": "./cli/buildspec.js"
+  },
+  "files": [
+    "cli/",
+    "framework/",
+    "templates/",
+    "schemas/",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "LICENSE",
+    "VERSION"
+  ],
+  "keywords": [
+    "ai-assisted-development",
+    "vibe-coding",
+    "software-architecture",
+    "coding-agents",
+    "engineering-framework",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tuaniqram/BuildSpec.git"
+  },
+  "homepage": "https://github.com/Tuaniqram/BuildSpec",
+  "bugs": {
+    "url": "https://github.com/Tuaniqram/BuildSpec/issues"
+  }
+}
