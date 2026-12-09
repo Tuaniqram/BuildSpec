@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -106,5 +106,49 @@ test("status returns a non-zero exit code for invalid configuration", async () =
     assert.match(result.stdout, /Configuration: invalid/);
   } finally {
     await rm(target, { recursive: true, force: true });
+  }
+});
+
+
+test("status and doctor do not read required workspace files through external symlinks", async (t) => {
+  const target = await workspace();
+  const outside = await mkdtemp(path.join(os.tmpdir(), "buildspec-outside-"));
+  try {
+    const externalFile = path.join(outside, "secret.md");
+    await writeFile(externalFile, "external content must not be read");
+    const contextFile = path.join(target, ".architect", "PROJECT_CONTEXT.md");
+    await rm(contextFile);
+    try {
+      await symlink(externalFile, contextFile, "file");
+    } catch (error) {
+      if (["EPERM", "EACCES", "ENOTSUP", "EINVAL"].includes(error.code)) {
+        t.skip(`Symbolic links are unavailable on this platform: ${error.code}`);
+        return;
+      }
+      throw error;
+    }
+
+    const result = await collectProjectInventory(target);
+    assert.ok(result.diagnostics.some((item) => item.target === ".architect/PROJECT_CONTEXT.md"));
+    assert.notEqual(result.artifacts.find((item) => item.path === ".architect/PROJECT_CONTEXT.md")?.state, "found");
+  } finally {
+    await rm(target, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test("workspace filesystem helper rejects paths that escape the workspace", async () => {
+  const target = await workspace();
+  const outside = await mkdtemp(path.join(os.tmpdir(), "buildspec-outside-"));
+  try {
+    const { workspaceReadFile } = await import("../cli/lib/workspace-filesystem.js");
+    await writeFile(path.join(outside, "outside.txt"), "do not read");
+    await assert.rejects(
+      workspaceReadFile(target, path.relative(target, path.join(outside, "outside.txt"))),
+      (error) => error.code === "EWORKSPACEBOUNDARY"
+    );
+  } finally {
+    await rm(target, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
   }
 });
