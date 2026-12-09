@@ -105,7 +105,7 @@ npx buildspec doctor
 
 The update command adds missing files and preserves existing customizations. Review upstream changes manually before replacing project-specific files.
 
-## Existing repositories
+## Project intelligence commands (BuildSpec 0.5)\n\nAfter you have created project artifacts, BuildSpec can inspect their explicit structure:\n\n```bash\nnpx buildspec status\nnpx buildspec trace\nnpx buildspec map\nnpx buildspec handoff\n```\n\n- `status` inventories known workspace artifacts and declared ADR metadata.\n- `trace` validates the optional traceability manifest and reports requirement and verification coverage. Use `--strict` to fail when required links are incomplete.\n- `map` prints a deterministic architecture/traceability graph.\n- `handoff` creates `.architect/implementation/HANDOFF.md` for a coding agent and refuses to overwrite an existing file.\n\nThe manifest is optional. These commands never infer approvals, implementation progress, semantic requirement satisfaction, or test execution. See [Traceability](traceability.md), [Architecture map](architecture-map.md), [Implementation handoff](implementation-handoff.md), and [Project status](project-status.md).\n\n## Existing repositories
 
 Initialize BuildSpec in the repository root only after checking for existing `AGENTS.md`, `CLAUDE.md` or `.architect/` files. BuildSpec preserves existing files; compare and merge changes deliberately rather than overwriting local conventions.
 
