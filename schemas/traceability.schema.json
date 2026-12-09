@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Tuaniqram/BuildSpec/main/schemas/traceability.schema.json",
+  "title": "BuildSpec Traceability Manifest",
+  "description": "Explicit artifact identities and relationships for a BuildSpec workspace.",
+  "type": "object",
+  "required": ["schema_version", "artifacts", "relationships"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Traceability manifest contract version, independent of package and project configuration versions."
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["requirements", "components", "decisions", "tasks", "tests"],
+      "properties": {
+        "requirements": { "$ref": "#/$defs/requirements" },
+        "components": { "$ref": "#/$defs/components" },
+        "decisions": { "$ref": "#/$defs/decisions" },
+        "tasks": { "$ref": "#/$defs/tasks" },
+        "tests": { "$ref": "#/$defs/tests" }
+      },
+      "additionalProperties": false
+    },
+    "relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relationship" }
+    }
+  },
+  "$defs": {
+    "artifactBase": {
+      "type": "object",
+      "required": ["id", "title", "source"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Workspace-root-relative POSIX path to an existing regular file."
+        },
+        "anchor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional human-readable Markdown heading or source location."
+        }
+      },
+      "additionalProperties": false
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/artifactBase" },
+          { "properties": { "id": { "type": "string", "pattern": "^REQ-[0-9]{3,}$" } } }
+        ]
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/artifactBase" },
+          { "properties": { "id": { "type": "string", "pattern": "^COMP-[0-9]{3,}$" } } }
+        ]
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/artifactBase" },
+          { "properties": { "id": { "type": "string", "pattern": "^ADR-[0-9]{3,}$" } } }
+        ]
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/artifactBase" },
+          { "properties": { "id": { "type": "string", "pattern": "^TASK-[0-9]{3,}$" } } }
+        ]
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          { "$ref": "#/$defs/artifactBase" },
+          { "properties": { "id": { "type": "string", "pattern": "^TEST-[0-9]{3,}$" } } }
+        ]
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "required": ["from", "to", "type"],
+      "properties": {
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["satisfied_by", "governed_by", "implemented_by", "verified_by"]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
