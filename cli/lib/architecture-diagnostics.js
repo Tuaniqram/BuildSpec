@@ -51,10 +51,11 @@ function isUnresolved(value) {
   return UNRESOLVED_VALUES.has(normalize(value));
 }
 
-async function fileExists(target, relativePath) {
+async function fileExists(target, relativePath, diagnostics) {
   try {
     return (await workspaceStat(target, relativePath)).isFile();
-  } catch {
+  } catch (error) {
+    if (error.code === "EWORKSPACEBOUNDARY") diagnostics.push(diagnostic(SEVERITY.ERROR, relativePath, "Path resolves outside the workspace and was not inspected.", "BuildSpec limits workspace inspection to paths contained by the project root.", "Replace the external symbolic link with a workspace-contained path."));
     return false;
   }
 }
@@ -133,7 +134,7 @@ function parseSections(content) {
   return sections;
 }
 
-async function listAdrFiles(target, decisionsDirectory) {
+async function listAdrFiles(target, decisionsDirectory, diagnostics) {
   let entries;
   try {
     entries = await workspaceReaddir(target, decisionsDirectory, { withFileTypes: true });
@@ -162,7 +163,7 @@ function checkUnresolvedDecision(config, diagnostics) {
 }
 
 async function checkStageArtifacts(target, stage, diagnostics) {
-  const has = (relative) => fileExists(target, relative);
+  const has = (relative) => fileExists(target, relative, diagnostics);
 
   if (stageAtLeast(stage, "requirements")) {
     const hasRequirements = (await has(".architect/requirements/PRD.md")) || (await has(".architect/requirements/USER_STORIES.md"));
@@ -278,7 +279,7 @@ async function checkConditionalArtifacts(target, config, stage, diagnostics) {
 
 async function checkDecisions(target, diagnostics) {
   const decisionsDirectory = ".architect/decisions";
-  const names = await listAdrFiles(target, decisionsDirectory);
+  const names = await listAdrFiles(target, decisionsDirectory, diagnostics);
   const ids = new Set();
 
   for (const name of names) {
@@ -393,7 +394,8 @@ async function checkProjectContextConsistency(target, config, diagnostics) {
   let content;
   try {
     content = await workspaceReadFile(target, relative, "utf8");
-  } catch {
+  } catch (error) {
+    if (error.code === "EWORKSPACEBOUNDARY") diagnostics.push(diagnostic(SEVERITY.ERROR, relative, "Project context resolves outside the workspace and was not read.", "BuildSpec limits workspace reads to paths contained by the project root.", "Replace the external symbolic link with a workspace-contained file."));
     return;
   }
 
@@ -441,14 +443,15 @@ async function checkProjectContextConsistency(target, config, diagnostics) {
   }
 }
 
-async function collectArchitectureFiles(target) {
+async function collectArchitectureFiles(target, diagnostics) {
   const files = [];
 
   async function walk(relative) {
     let entries;
     try {
       entries = await workspaceReaddir(target, relative, { withFileTypes: true });
-    } catch {
+    } catch (error) {
+      if (error.code === "EWORKSPACEBOUNDARY") diagnostics.push(diagnostic(SEVERITY.ERROR, relative, "Architecture directory resolves outside the workspace and was not scanned.", "BuildSpec limits directory enumeration to paths contained by the project root.", "Replace the external symbolic link with a directory inside the workspace."));
       return;
     }
     entries.sort((left, right) => left.name.localeCompare(right.name));
@@ -470,7 +473,7 @@ async function collectArchitectureFiles(target) {
 }
 
 async function checkArchitectureReferences(target, requiredFiles, adrIds, diagnostics) {
-  const files = await collectArchitectureFiles(target);
+  const files = await collectArchitectureFiles(target, diagnostics);
   const seen = new Set();
   const seenAdr = new Set();
 
@@ -478,7 +481,8 @@ async function checkArchitectureReferences(target, requiredFiles, adrIds, diagno
     let content;
     try {
       content = await workspaceReadFile(target, file.relative, "utf8");
-    } catch {
+    } catch (error) {
+      if (error.code === "EWORKSPACEBOUNDARY") diagnostics.push(diagnostic(SEVERITY.ERROR, file.relative, "Architecture document resolves outside the workspace and was not read.", "BuildSpec limits workspace reads to paths contained by the project root.", "Replace the external symbolic link with a workspace-contained file."));
       continue;
     }
 
@@ -496,7 +500,8 @@ async function checkArchitectureReferences(target, requiredFiles, adrIds, diagno
       let exists = false;
       try {
         exists = (await workspaceStat(target, resolved)).isFile();
-      } catch {
+      } catch (error) {
+        if (error.code === "EWORKSPACEBOUNDARY") diagnostics.push(diagnostic(SEVERITY.ERROR, resolved, "Referenced path resolves outside the workspace and was not inspected.", "BuildSpec limits workspace inspection to paths contained by the project root.", "Replace the external symbolic link with a workspace-contained path."));
         exists = false;
       }
       if (!exists) {
