@@ -118,3 +118,31 @@ Schema version 1 is independent of the BuildSpec package version and `.architect
 ## Interpretation
 
 A manifest link is a traceability claim recorded by the project team, not proof of semantic correctness. A `satisfied_by` link does not prove that a requirement is fully satisfied. A `verified_by` link does not prove that a test was executed or passed. Those distinctions are preserved in traceability reports.
+
+
+## Trace command
+
+Use the deterministic validator after adding a manifest:
+
+```sh
+buildspec trace
+buildspec trace ./my-project
+buildspec trace --format json
+buildspec trace --strict
+```
+
+The command validates manifest structure and source files, then checks globally unique IDs, relationship endpoints, endpoint categories, and duplicate links. It reports valid declared relationships only.
+
+Requirement coverage is:
+
+`requirements with at least one valid satisfied_by link / total requirements × 100`
+
+Verification coverage is:
+
+`tasks with at least one valid verified_by link / total tasks × 100`
+
+Broken relationships never count toward coverage. An empty category is `N/A`, not 100%. Components without implementation tasks and tasks without test links are also reported.
+
+Normal mode exits non-zero for manifest or relationship errors. Incomplete links are warnings and do not fail normal mode. `--strict` additionally exits non-zero when any requirement lacks a valid component link or any task lacks a valid test link. An absent manifest is reported as not configured and exits successfully because traceability is optional.
+
+JSON output uses top-level `schema_version: 1` for the report contract and `manifest_schema_version` for the manifest contract. Coverage is a structural measure of explicit links; it does not prove semantic satisfaction, implementation completion, or test execution.
