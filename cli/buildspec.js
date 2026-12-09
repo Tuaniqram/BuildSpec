@@ -10,6 +10,8 @@ import { analyzeTraceability } from "./lib/traceability-engine.js";
 import { formatTraceabilityReport } from "./lib/traceability-reporter.js";
 import { buildArchitectureMap } from "./lib/architecture-map.js";
 import { formatArchitectureMap } from "./lib/architecture-map-reporter.js";
+import { generateImplementationHandoff } from "./lib/handoff-generator.js";
+import { workspaceMkdir, workspaceWriteFileExclusive } from "./lib/workspace-filesystem.js";
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = JSON.parse(await readFile(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -30,13 +32,14 @@ Usage:
   npx buildspec status [directory] [--format text|json]
   npx buildspec trace [directory] [--strict] [--format text|json]
   npx buildspec map [directory] [--format text|json]
+  npx buildspec handoff [directory] [--output path]
   npx buildspec --version
 
 Commands:
   init      Add BuildSpec instructions, templates and project workspace.
   doctor    Diagnose the BuildSpec workspace and validate project configuration.
   update    Add missing framework files without overwriting project edits.
-  status    Inventory project artifacts, decisions, and diagnostics.\n  trace     Validate explicit requirement-to-test traceability links.\n  map       Explore the declared architecture and traceability graph.
+  status    Inventory project artifacts, decisions, and diagnostics.\n  trace     Validate explicit requirement-to-test traceability links.\n  map       Explore the declared architecture and traceability graph.\n  handoff   Generate a safe implementation handoff for a coding agent.
 
 Quick start:
   npx buildspec init my-project
@@ -338,6 +341,74 @@ async function map(commandArgs) {
   if (result.has_errors) process.exitCode = 1;
 }
 
+function parseHandoffArgs(commandArgs) {
+  let directory = ".";
+  let output;
+  let directorySeen = false;
+
+  for (let index = 0; index < commandArgs.length; index += 1) {
+    const argument = commandArgs[index];
+    if (argument === "--output") {
+      const value = commandArgs[index + 1];
+      if (!value || value.startsWith("-")) {
+        throw new Error('Expected --output to be followed by a workspace-relative path.');
+      }
+      output = value;
+      index += 1;
+    } else if (argument.startsWith("--output=")) {
+      output = argument.slice("--output=".length);
+      if (!output) throw new Error("Expected a non-empty --output path.");
+    } else if (argument.startsWith("-")) {
+      throw new Error(`Unknown handoff option: ${argument}`);
+    } else if (!directorySeen) {
+      directory = argument;
+      directorySeen = true;
+    } else {
+      throw new Error("Handoff accepts only one directory argument.");
+    }
+  }
+
+  return { directory: path.resolve(process.cwd(), directory), output };
+}
+
+async function handoff(commandArgs) {
+  let options;
+  try {
+    options = parseHandoffArgs(commandArgs);
+  } catch (error) {
+    console.error(`${error.message}\nUsage: npx buildspec handoff [directory] [--output path]`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const result = await generateImplementationHandoff(options.directory);
+  if (result.status !== "valid") {
+    console.error("BuildSpec could not generate the implementation handoff:");
+    for (const error of result.errors) console.error(`  - ${error}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const outputPath = options.output || result.outputPath;
+  try {
+    const outputDirectory = path.posix.dirname(outputPath);
+    if (outputDirectory !== ".") await workspaceMkdir(options.directory, outputDirectory);
+    await workspaceWriteFileExclusive(options.directory, outputPath, result.content);
+  } catch (error) {
+    if (error.code === "EEXIST") {
+      console.error(`Refusing to overwrite existing handoff: ${outputPath}`);
+    } else if (error.code === "EWORKSPACEBOUNDARY") {
+      console.error(`Unsafe handoff output path: ${outputPath}. Use a normalized path inside the workspace.`);
+    } else {
+      console.error(`Could not create handoff at ${outputPath}: ${error.code || error.message}`);
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log(`Implementation handoff created: ${outputPath}`);
+}
+
 async function update() {
   if (!(await exists(path.join(target, ".architect")))) {
     console.error("No .architect workspace found. Run: npx buildspec init");
@@ -382,6 +453,8 @@ if (command === "--version" || command === "-v") {
   await trace(args.slice(1));
 } else if (command === "map") {
   await map(args.slice(1));
+} else if (command === "handoff") {
+  await handoff(args.slice(1));
 } else {
   console.error(`Unknown command: ${command}\n`);
   help();
