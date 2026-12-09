@@ -88,6 +88,7 @@ async function init() {
     [".architect/framework", path.join(PACKAGE_ROOT, "framework")],
     [".architect/templates", path.join(PACKAGE_ROOT, "templates")],
     [".architect/schemas", path.join(PACKAGE_ROOT, "schemas")],
+    [".architect/integrations", path.join(PACKAGE_ROOT, "integrations")],
     [".architect/PROJECT_CONTEXT.md", path.join(PACKAGE_ROOT, "templates", "project", "PROJECT_CONTEXT.md")]
   ];
 
@@ -115,7 +116,8 @@ async function doctor() {
     ".architect/framework/core/orchestrator.md",
     ".architect/framework/core/approval-policy.md",
     ".architect/templates/project/WORKSPACE.md",
-    ".architect/schemas/project.schema.json"
+    ".architect/schemas/project.schema.json",
+    ".architect/integrations/generic/README.md"
   ];
 
   let failed = false;
@@ -145,7 +147,10 @@ async function update() {
     ["CLAUDE.md", path.join(PACKAGE_ROOT, "CLAUDE.md")],
     [".architect/framework", path.join(PACKAGE_ROOT, "framework")],
     [".architect/templates", path.join(PACKAGE_ROOT, "templates")],
-    [".architect/schemas", path.join(PACKAGE_ROOT, "schemas")]
+    [".architect/schemas", path.join(PACKAGE_ROOT, "schemas")],
+    [".architect/integrations", path.join(PACKAGE_ROOT, "integrations")],
+    [".architect/project.yaml", path.join(PACKAGE_ROOT, "templates", "project", "project.yaml")],
+    [".architect/PROJECT_CONTEXT.md", path.join(PACKAGE_ROOT, "templates", "project", "PROJECT_CONTEXT.md")]
   ];
 
   let added = 0;
