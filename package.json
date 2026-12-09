@@ -4,9 +4,14 @@
   "description": "An architecture-first engineering framework for AI-assisted software development",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "bin": {
     "buildspec": "./cli/buildspec.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
   },
   "files": [
     "cli/",
