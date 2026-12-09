@@ -3,6 +3,7 @@ import { cp, mkdir, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { validateProjectConfigFile } from "./lib/config-validation.js";
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = JSON.parse(await readFile(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -131,15 +132,31 @@ async function doctor() {
     ".architect/integrations/generic/README.md"
   ];
 
-  let failed = false;
+  let missingFiles = false;
   for (const relative of required) {
     const ok = await exists(path.join(target, relative));
     console.log(`${ok ? "✓" : "✗"} ${relative}`);
-    if (!ok) failed = true;
+    if (!ok) missingFiles = true;
   }
 
-  if (failed) {
-    console.log("\nBuildSpec workspace is incomplete. Run: npx buildspec init");
+  let invalidConfig = false;
+  const config = await validateProjectConfigFile(target);
+  if (config.status === "invalid") {
+    console.log("\nConfiguration (.architect/project.yaml):");
+    for (const error of config.errors) {
+      console.log(`✗ ${error}`);
+    }
+    invalidConfig = true;
+  } else if (config.status === "valid") {
+    console.log("✓ .architect/project.yaml configuration is valid");
+  }
+
+  if (missingFiles || invalidConfig) {
+    if (missingFiles) {
+      console.log("\nBuildSpec workspace is incomplete. Run: npx buildspec init");
+    } else {
+      console.log("\nBuildSpec configuration is invalid. Fix the errors above, then run: npx buildspec doctor");
+    }
     process.exitCode = 1;
   } else {
     console.log("\nBuildSpec workspace looks healthy.");
