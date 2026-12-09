@@ -59,9 +59,9 @@ The CLI adds missing files and preserves existing project customizations. Run `n
 
 ## Quick start
 
-1. Run the CLI `init` command or copy `AGENTS.md`, `framework/` and `templates/` into your application repository.
-2. Review `.architect/project.yaml` and create `.architect/PROJECT_CONTEXT.md`.
-3. Ask your coding agent to follow `framework/workflows/01-initialize.md`.
+1. Run the CLI `init` command or manually copy the agent instructions and framework artifacts into your application repository.
+2. Review `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
+3. With the CLI workspace, follow `.architect/framework/workflows/01-initialize.md`. With a manual root-level copy, follow `framework/workflows/01-initialize.md`.
 4. Resolve material requirements before approving architecture or implementation.
 
 Start with [Getting Started](docs/getting-started.md), then read the [Framework Philosophy](docs/philosophy.md).
