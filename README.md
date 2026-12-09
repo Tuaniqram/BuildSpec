@@ -40,7 +40,7 @@ BuildSpec is model- and vendor-agnostic. It is designed to work with Claude Code
 
 ## CLI preview (npm publication pending)
 
-The repository now contains a Node.js 18+ CLI. The npm package has **not yet been published**, so the following registry command is not available yet:
+BuildSpec 0.2.0 includes a Node.js 18+ CLI with `init`, `doctor` and `update`. The npm package has **not yet been published**, so this command is not available from the npm registry yet:
 
 ```bash
 npx @tuaniqram/buildspec init my-project
@@ -52,19 +52,17 @@ To try the CLI from a local clone:
 git clone https://github.com/Tuaniqram/BuildSpec.git
 cd BuildSpec
 node cli/buildspec.js init ../my-project
-cd ../my-project
-node ../BuildSpec/cli/buildspec.js doctor .
+node cli/buildspec.js doctor ../my-project
 ```
 
-The CLI supports `init`, `doctor` and `update`. It preserves existing destination files rather than overwriting project customizations. See [npm publishing instructions](docs/npm-publishing.md) for the release process.
+The CLI adds missing files and preserves existing project customizations. Run `node cli/buildspec.js update ../my-project` to add newly available framework files. See [npm publishing instructions](docs/npm-publishing.md) for the release process.
 
 ## Quick start
 
-1. Copy `AGENTS.md` into your application repository.
-2. Copy the `framework/` and `templates/` directories, or reference this repository directly from your agent workflow.
-3. Create a project workspace using `templates/project/`.
-4. Ask your coding agent to follow `framework/workflows/01-initialize.md`.
-5. Resolve material requirements before approving architecture or implementation.
+1. Run the CLI `init` command or copy `AGENTS.md`, `framework/` and `templates/` into your application repository.
+2. Review `.architect/project.yaml` and create `.architect/PROJECT_CONTEXT.md`.
+3. Ask your coding agent to follow `framework/workflows/01-initialize.md`.
+4. Resolve material requirements before approving architecture or implementation.
 
 Start with [Getting Started](docs/getting-started.md), then read the [Framework Philosophy](docs/philosophy.md).
 
@@ -85,7 +83,7 @@ Agents may investigate and recommend. They must not silently approve their own c
 
 ## Project status
 
-**Version 0.1.0 — initial foundation.** The framework is an early release. Expect iteration on templates, workflows, schemas and integrations. It is engineering guidance, not a substitute for qualified security, legal or domain review.
+**Version 0.2.0 — CLI preview.** The CLI is included in the repository, but npm publication is pending. The framework remains an early release; expect iteration on templates, workflows, schemas and integrations. It is engineering guidance, not a substitute for qualified security, legal or domain review.
 
 ## Contributing
 
