@@ -1,5 +1,4 @@
 import { workspaceReadFile, workspaceStat } from "./workspace-filesystem.js";
-import path from "node:path";
 import { validateProjectConfigFile } from "./config-validation.js";
 import { SEVERITY } from "./severity.js";
 import { extractReferences, resolveReference } from "./markdown-references.js";
