@@ -56,6 +56,7 @@ REQUIRED = [
     "docs/traceability.md",
     "docs/architecture-map.md",
     "docs/implementation-handoff.md",
+    "docs/npm-publishing.md",
     "docs/v0.5.0-architecture.md",
     "examples/fastapi-service/README.md",
     "examples/django-application/README.md",
