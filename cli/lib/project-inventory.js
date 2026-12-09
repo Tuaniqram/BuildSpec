@@ -26,14 +26,6 @@ function normalize(value) {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 
-async function isFile(target, relativePath) {
-  try {
-    return (await workspaceStat(target, relativePath)).isFile();
-  } catch {
-    return false;
-  }
-}
-
 function readAdrMetadata(content) {
   const metadata = {};
   for (const line of content.split(/\r?\n/)) {
@@ -43,7 +35,7 @@ function readAdrMetadata(content) {
       if (!(key in metadata)) metadata[key] = match[2].trim();
     }
   }
-  const title = content.match(/^#\s+(.+)$/m)?.[1]?.trim() || path.basename("", "");
+  const title = content.match(/^#\s+(.+)$/m)?.[1]?.trim() || null;
   return { ...metadata, title };
 }
 
