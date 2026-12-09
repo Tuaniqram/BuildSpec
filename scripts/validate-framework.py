@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = [
     "README.md", "AGENTS.md", "CLAUDE.md", "VERSION", "package.json",
     "cli/buildspec.js",
+    "cli/lib/config-validation.js",
+    "cli/lib/workspace-diagnostics.js",
     "framework/core/orchestrator.md",
     "framework/core/approval-policy.md",
     "framework/agents/system-architect.md",
@@ -18,6 +20,8 @@ REQUIRED = [
     "templates/project/WORKSPACE.md",
     "schemas/project.schema.json",
     "tests/cli.test.js",
+    "tests/config-validation.test.js",
+    "tests/doctor-diagnostics.test.js",
     "integrations/generic/README.md",
     "docs/getting-started.md",
     "docs/agent-setup.md",

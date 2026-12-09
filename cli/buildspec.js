@@ -3,7 +3,7 @@ import { cp, mkdir, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { validateProjectConfigFile } from "./lib/config-validation.js";
+import { formatReport, runDiagnostics } from "./lib/workspace-diagnostics.js";
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = JSON.parse(await readFile(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -25,7 +25,7 @@ Usage:
 
 Commands:
   init      Add BuildSpec instructions, templates and project workspace.
-  doctor    Check that the BuildSpec workspace has its essential files.
+  doctor    Diagnose the BuildSpec workspace and validate project configuration.
   update    Add missing framework files without overwriting project edits.
 
 Quick start:
@@ -121,47 +121,9 @@ async function init() {
 }
 
 async function doctor() {
-  const required = [
-    "AGENTS.md",
-    ".architect/project.yaml",
-    ".architect/PROJECT_CONTEXT.md",
-    ".architect/framework/core/orchestrator.md",
-    ".architect/framework/core/approval-policy.md",
-    ".architect/templates/project/WORKSPACE.md",
-    ".architect/schemas/project.schema.json",
-    ".architect/integrations/generic/README.md"
-  ];
-
-  let missingFiles = false;
-  for (const relative of required) {
-    const ok = await exists(path.join(target, relative));
-    console.log(`${ok ? "✓" : "✗"} ${relative}`);
-    if (!ok) missingFiles = true;
-  }
-
-  let invalidConfig = false;
-  const config = await validateProjectConfigFile(target);
-  if (config.status === "invalid") {
-    console.log("\nConfiguration (.architect/project.yaml):");
-    for (const error of config.errors) {
-      console.log(`✗ ${error}`);
-    }
-    invalidConfig = true;
-  } else if (config.status === "valid") {
-    console.log("✓ .architect/project.yaml configuration is valid");
-  }
-
-  if (missingFiles || invalidConfig) {
-    if (missingFiles) {
-      console.log("\nBuildSpec workspace is incomplete. Run: npx buildspec init");
-    } else {
-      console.log("\nBuildSpec configuration is invalid. Fix the errors above, then run: npx buildspec doctor");
-    }
-    process.exitCode = 1;
-  } else {
-    console.log("\nBuildSpec workspace looks healthy.");
-    console.log("Next: review .architect/project.yaml and .architect/PROJECT_CONTEXT.md.");
-  }
+  const result = await runDiagnostics(target);
+  console.log(formatReport(result));
+  process.exitCode = result.hasErrors ? 1 : 0;
 }
 
 async function update() {
