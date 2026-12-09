@@ -15,7 +15,7 @@ BuildSpec 0.2.0 includes the CLI source and npm package metadata. Publishing to 
    npm pack --dry-run
    ```
 5. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor` and `buildspec update`.
-6. Confirm the package contains the CLI, framework, templates, schemas, agent instruction files, README and license.
+6. Confirm the package contains the CLI, framework, templates, schemas, integration guides, documentation, agent instruction files, README and license.
 7. Confirm the version is synchronized in `package.json`, `VERSION` and `templates/project/project.yaml`.
 
 ## Publish
