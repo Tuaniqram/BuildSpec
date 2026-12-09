@@ -43,7 +43,15 @@ jobs:
           "$cli" --help | grep -F "npx buildspec init"
           "$cli" init "$tmp/project"
           "$cli" doctor "$tmp/project"
+          "$cli" status "$tmp/project" --format json
+          "$cli" trace "$tmp/project"
+          "$cli" map "$tmp/project" --format json
+          "$cli" handoff "$tmp/project"
+          test -f "$tmp/project/.architect/implementation/HANDOFF.md"
           test -f "$tmp/consumer/node_modules/buildspec/docs/getting-started.md"
+          test -f "$tmp/consumer/node_modules/buildspec/docs/traceability.md"
+          test -f "$tmp/consumer/node_modules/buildspec/docs/architecture-map.md"
+          test -f "$tmp/consumer/node_modules/buildspec/docs/implementation-handoff.md"
           test -f "$tmp/consumer/node_modules/buildspec/integrations/codex/README.md"
           test -f "$tmp/consumer/node_modules/buildspec/examples/fastapi-service/README.md"
           test -f "$tmp/consumer/node_modules/buildspec/examples/django-application/README.md"
