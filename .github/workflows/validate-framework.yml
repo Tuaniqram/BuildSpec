@@ -43,12 +43,40 @@ jobs:
           "$cli" --help | grep -F "npx buildspec init"
           "$cli" --help | grep -F "npx buildspec trace"
           "$cli" --help | grep -F "npx buildspec map"
+          "$cli" --help | grep -F "npx buildspec impact"
           "$cli" --help | grep -F "npx buildspec handoff"
           "$cli" init "$tmp/project"
           "$cli" doctor "$tmp/project"
           "$cli" status "$tmp/project"
           "$cli" trace "$tmp/project"
           "$cli" map "$tmp/project"
+          if "$cli" impact REQ-001 "$tmp/project"; then
+            echo "expected impact analysis to require a traceability manifest" >&2
+            exit 1
+          fi
+          mkdir -p "$tmp/project/.architect/requirements" "$tmp/project/.architect/architecture" "$tmp/project/.architect/traceability"
+          printf '# Requirement\n' > "$tmp/project/.architect/requirements/PRD.md"
+          printf '# Architecture\n' > "$tmp/project/.architect/architecture/ARCHITECTURE.md"
+          cat > "$tmp/project/.architect/traceability/traceability.yaml" <<'YAML'
+          schema_version: 1
+          artifacts:
+            requirements:
+              - id: REQ-001
+                title: Example requirement
+                source: .architect/requirements/PRD.md
+            components:
+              - id: COMP-001
+                title: Example component
+                source: .architect/architecture/ARCHITECTURE.md
+            decisions: []
+            tasks: []
+            tests: []
+          relationships:
+            - from: REQ-001
+              to: COMP-001
+              type: satisfied_by
+          YAML
+          "$cli" impact COMP-001 "$tmp/project" --format json | node -e 'let input = ""; process.stdin.on("data", chunk => input += chunk); process.stdin.on("end", () => { const report = JSON.parse(input); if (report.manifest_status !== "valid" || report.related_artifacts.length !== 1 || report.related_artifacts[0].id !== "REQ-001") process.exit(1); });'
           "$cli" handoff "$tmp/project"
           test -f "$tmp/project/.architect/implementation/HANDOFF.md"
           if "$cli" handoff "$tmp/project"; then

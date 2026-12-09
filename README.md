@@ -71,8 +71,9 @@ BuildSpec 0.5.0 introduced deterministic project inventory and explicit traceabi
 - `trace` validates manifest IDs and relationships, then reports requirement and verification coverage. Use `--strict` to fail on incomplete required links.
 - `map` renders a deterministic architecture/traceability graph in text or JSON.
 - `handoff` generates an evidence-linked implementation briefing for a coding agent and refuses to overwrite an existing handoff.
+- `impact` identifies potentially related artifacts and shortest declared relationship paths before a change; connectivity is not proof of semantic impact.
 
-See [Project status](docs/project-status.md), [Traceability](docs/traceability.md), [Architecture map](docs/architecture-map.md), and [Implementation handoff](docs/implementation-handoff.md).
+See [Project status](docs/project-status.md), [Traceability](docs/traceability.md), [Architecture map](docs/architecture-map.md), [Change Impact Analysis](docs/impact-analysis.md), and [Implementation handoff](docs/implementation-handoff.md).
 
 ## CLI commands
 
@@ -83,6 +84,7 @@ npx buildspec update [directory]
 npx buildspec status [directory] [--format text|json]
 npx buildspec trace [directory] [--strict] [--format text|json]
 npx buildspec map [directory] [--format text|json]
+npx buildspec impact <artifact-id> [directory] [--format text|json]
 npx buildspec handoff [directory] [--output path]
 npx buildspec --version
 ```
@@ -93,6 +95,7 @@ npx buildspec --version
 - `status` inventories project artifacts, decisions, and diagnostics; file presence is not progress evidence.
 - `trace` validates the optional traceability manifest and calculates coverage from valid explicit relationships only.
 - `map` shows the declared graph and connected groups; connectivity does not imply completion.
+- `impact` shows artifacts structurally connected to a selected ID and their shortest relationship paths; it does not claim semantic impact. It requires a valid optional traceability manifest.
 - `handoff` generates a new `.architect/implementation/HANDOFF.md` from validated configuration and explicit manifest records. It will not overwrite an existing file.
 
 ## Repository map
@@ -107,6 +110,7 @@ npx buildspec --version
 - `integrations/` — coding-agent adapters.
 - `examples/` — illustrative stack adoption scenarios.
 - `scripts/`, `tests/` — validation utilities and tests.
+- `docs/` — product, workflow and command documentation, including [Change Impact Analysis](docs/impact-analysis.md).
 
 ## Human approval is intentional
 

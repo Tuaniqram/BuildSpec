@@ -10,6 +10,8 @@ import { analyzeTraceability } from "./lib/traceability-engine.js";
 import { formatTraceabilityReport } from "./lib/traceability-reporter.js";
 import { buildArchitectureMap } from "./lib/architecture-map.js";
 import { formatArchitectureMap } from "./lib/architecture-map-reporter.js";
+import { buildImpactAnalysis } from "./lib/impact-analysis.js";
+import { formatImpactReport } from "./lib/impact-reporter.js";
 import { generateImplementationHandoff } from "./lib/handoff-generator.js";
 import { workspaceMkdir, workspaceWriteFileExclusive } from "./lib/workspace-filesystem.js";
 
@@ -32,6 +34,7 @@ Usage:
   npx buildspec status [directory] [--format text|json]
   npx buildspec trace [directory] [--strict] [--format text|json]
   npx buildspec map [directory] [--format text|json]
+  npx buildspec impact <artifact-id> [directory] [--format text|json]
   npx buildspec handoff [directory] [--output path]
   npx buildspec --version
 
@@ -39,7 +42,7 @@ Commands:
   init      Add BuildSpec instructions, templates and project workspace.
   doctor    Diagnose the BuildSpec workspace and validate project configuration.
   update    Add missing framework files without overwriting project edits.
-  status    Inventory project artifacts, decisions, and diagnostics.\n  trace     Validate explicit requirement-to-test traceability links.\n  map       Explore the declared architecture and traceability graph.\n  handoff   Generate a safe implementation handoff for a coding agent.
+  status    Inventory project artifacts, decisions, and diagnostics.\n  trace     Validate explicit requirement-to-test traceability links.\n  map       Explore the declared architecture and traceability graph.\n  impact    Analyze declared artifacts connected to a selected artifact.\n  handoff   Generate a safe implementation handoff for a coding agent.
 
 Quick start:
   npx buildspec init my-project
@@ -341,6 +344,99 @@ async function map(commandArgs) {
   if (result.has_errors) process.exitCode = 1;
 }
 
+function parseImpactArgs(commandArgs) {
+  const artifactId = commandArgs[0];
+  if (!artifactId || artifactId.startsWith("-")) {
+    throw new Error("Impact requires an artifact ID, for example REQ-001.");
+  }
+
+  let directory = ".";
+  let format = "text";
+  let directorySeen = false;
+
+  for (let index = 1; index < commandArgs.length; index += 1) {
+    const argument = commandArgs[index];
+    if (argument === "--format") {
+      const value = commandArgs[index + 1];
+      if (!value || !["text", "json"].includes(value)) {
+        throw new Error('Expected --format to be followed by "text" or "json".');
+      }
+      format = value;
+      index += 1;
+    } else if (argument.startsWith("--format=")) {
+      format = argument.slice("--format=".length);
+      if (!["text", "json"].includes(format)) {
+        throw new Error('Expected --format to be "text" or "json".');
+      }
+    } else if (argument.startsWith("-")) {
+      throw new Error(`Unknown impact option: ${argument}`);
+    } else if (!directorySeen) {
+      directory = argument;
+      directorySeen = true;
+    } else {
+      throw new Error("Impact accepts one artifact ID and at most one directory argument.");
+    }
+  }
+
+  return { artifactId, directory: path.resolve(process.cwd(), directory), format };
+}
+
+async function impact(commandArgs) {
+  let options;
+  try {
+    options = parseImpactArgs(commandArgs);
+  } catch (error) {
+    console.error(`${error.message}\nUsage: npx buildspec impact <artifact-id> [directory] [--format text|json]`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const loaded = await loadTraceabilityManifest(options.directory);
+  let result;
+  if (loaded.status === "missing") {
+    result = {
+      schema_version: 1,
+      report_type: "impact",
+      manifest_status: "missing",
+      target: null,
+      summary: { related_artifacts: 0, maximum_distance: 0, isolated: false },
+      related_artifacts: [],
+      diagnostics: [],
+      limitations: [
+        "Connectivity indicates declared structural relationships, not confirmed semantic impact.",
+        "A declared test relationship does not prove that a test ran or passed."
+      ],
+      error: "Impact analysis requires the optional traceability manifest at .architect/traceability/traceability.yaml."
+    };
+  } else if (loaded.status !== "valid") {
+    result = {
+      schema_version: 1,
+      report_type: "impact",
+      manifest_status: "invalid",
+      target: null,
+      summary: { related_artifacts: 0, maximum_distance: 0, isolated: false },
+      related_artifacts: [],
+      diagnostics: loaded.errors.map((problem) => ({
+        severity: "ERROR",
+        code: "TRACE_MANIFEST_INVALID",
+        target: ".architect/traceability/traceability.yaml",
+        problem,
+        fix: "Correct the manifest schema, source paths and referenced files, then rerun impact analysis."
+      })),
+      limitations: [
+        "Connectivity indicates declared structural relationships, not confirmed semantic impact.",
+        "A declared test relationship does not prove that a test ran or passed."
+      ],
+      error: "The traceability manifest is invalid."
+    };
+  } else {
+    result = buildImpactAnalysis(loaded.data, options.artifactId);
+  }
+
+  console.log(options.format === "json" ? JSON.stringify(result, null, 2) : formatImpactReport(result));
+  if (result.manifest_status !== "valid") process.exitCode = 1;
+}
+
 function parseHandoffArgs(commandArgs) {
   let directory = ".";
   let output;
@@ -453,6 +549,8 @@ if (command === "--version" || command === "-v") {
   await trace(args.slice(1));
 } else if (command === "map") {
   await map(args.slice(1));
+} else if (command === "impact") {
+  await impact(args.slice(1));
 } else if (command === "handoff") {
   await handoff(args.slice(1));
 } else {
