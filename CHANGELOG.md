@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.5.0 — Project intelligence, traceability and agent handoff
+
+### Project inventory and status
+- Add `buildspec status [directory] [--format text|json]` to inventory project identity, stage, known artifacts, ADR metadata and workspace diagnostics.
+- Keep file presence separate from implementation progress; status never infers completion.
+
+### Traceability manifest and validation
+- Add an optional, versioned `.architect/traceability/traceability.yaml` manifest with stable artifact IDs and explicit requirement, component, decision, task and test relationships.
+- Validate YAML/schema, unique IDs, relationship endpoint categories, duplicate links, source files and workspace-contained paths.
+- Add `buildspec trace` with human and JSON reports, requirement/verification coverage, stable diagnostics and `--strict` mode.
+- Invalid links do not count toward coverage; empty categories are N/A. Coverage measures declared links, not semantic satisfaction or test outcomes.
+
+### Architecture map
+- Add `buildspec map` to render a deterministic in-memory graph from valid declared relationships.
+- Include isolated nodes and weakly connected groups; iterative traversal handles cycles.
+- Provide text and JSON output without a database, hosted service or browser runtime.
+
+### Agent implementation handoff
+- Add `buildspec handoff` to generate an evidence-linked Markdown briefing from validated configuration and explicit manifest records.
+- Separate accepted ADRs with an explicit approver from decisions requiring review.
+- Refuse to overwrite existing files and reject unsafe output paths.
+- Keep source documents authoritative; never invent requirements, approvals, progress or test results.
+
+### Filesystem safety and compatibility
+- Bound workspace reads to the canonical workspace root and reject symlink escapes.
+- Keep the traceability manifest optional; existing v0.3.0 and v0.4.0 workspaces remain valid without it.
+- No project configuration schema migration, database, hosted LLM, vector store or mandatory network service.
+
+### Known limitations
+- Traceability and graph output are deterministic structural views; they do not prove semantic correctness or implementation completeness.
+- The handoff approval convention requires ADR source metadata with `Status: accepted` and a non-empty `Approver`.
+- Workspace canonical-path checks are best-effort and do not defend against concurrent filesystem mutation (TOCTOU).
+
 ## 0.4.0 — Configuration validation, diagnostics, onboarding and architecture validation
 
 ### Architecture validation (PR 4)
