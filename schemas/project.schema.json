@@ -1,32 +1,106 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://buildspec.dev/schemas/project.schema.json",
+  "$id": "https://raw.githubusercontent.com/Tuaniqram/BuildSpec/main/schemas/project.schema.json",
   "title": "BuildSpec Project Configuration",
   "type": "object",
-  "required": ["buildspec_version", "project", "governance"],
+  "required": [
+    "buildspec_version",
+    "project",
+    "governance"
+  ],
   "properties": {
-    "buildspec_version": {"type": "string"},
+    "buildspec_version": {
+      "type": "string",
+      "const": "0.2.0"
+    },
     "project": {
       "type": "object",
-      "required": ["name", "stage"],
+      "required": [
+        "name",
+        "stage"
+      ],
       "properties": {
-        "name": {"type": "string", "minLength": 1},
-        "purpose": {"type": "string"},
-        "stage": {"enum": ["discovery", "requirements", "architecture", "implementation", "maintenance"]},
-        "status": {"type": "string"}
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "discovery",
+            "requirements",
+            "architecture",
+            "implementation",
+            "maintenance"
+          ]
+        },
+        "status": {
+          "type": "string"
+        }
       },
       "additionalProperties": true
     },
-    "stakeholders": {"type": "array", "items": {"type": "string"}},
-    "constraints": {"type": "object"},
-    "decisions": {"type": "object"},
+    "stakeholders": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "budget": {
+          "type": "string"
+        },
+        "timeline": {
+          "type": "string"
+        },
+        "hosting": {
+          "type": "string"
+        },
+        "technology": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "privacy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "decisions": {
+      "type": "object",
+      "properties": {
+        "architecture_style": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
     "governance": {
       "type": "object",
-      "required": ["require_architecture_approval"],
+      "required": [
+        "require_architecture_approval",
+        "require_destructive_migration_approval",
+        "require_security_boundary_approval"
+      ],
       "properties": {
-        "require_architecture_approval": {"type": "boolean"},
-        "require_destructive_migration_approval": {"type": "boolean"},
-        "require_security_boundary_approval": {"type": "boolean"}
+        "require_architecture_approval": {
+          "type": "boolean"
+        },
+        "require_destructive_migration_approval": {
+          "type": "boolean"
+        },
+        "require_security_boundary_approval": {
+          "type": "boolean"
+        }
       }
     }
   },
