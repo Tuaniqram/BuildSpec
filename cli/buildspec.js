@@ -8,6 +8,8 @@ import { collectProjectInventory, formatStatusReport } from "./lib/project-inven
 import { loadTraceabilityManifest } from "./lib/traceability-loader.js";
 import { analyzeTraceability } from "./lib/traceability-engine.js";
 import { formatTraceabilityReport } from "./lib/traceability-reporter.js";
+import { buildArchitectureMap } from "./lib/architecture-map.js";
+import { formatArchitectureMap } from "./lib/architecture-map-reporter.js";
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = JSON.parse(await readFile(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -33,7 +35,7 @@ Commands:
   init      Add BuildSpec instructions, templates and project workspace.
   doctor    Diagnose the BuildSpec workspace and validate project configuration.
   update    Add missing framework files without overwriting project edits.
-  status    Inventory project artifacts, decisions, and diagnostics.\n  trace     Validate explicit requirement-to-test traceability links.
+  status    Inventory project artifacts, decisions, and diagnostics.\n  trace     Validate explicit requirement-to-test traceability links.\n  map       Explore the declared architecture and traceability graph.
 
 Quick start:
   npx buildspec init my-project
@@ -265,6 +267,76 @@ async function trace(commandArgs) {
   }
 }
 
+function parseMapArgs(commandArgs) {
+  let directory = ".";
+  let format = "text";
+  let directorySeen = false;
+
+  for (let index = 0; index < commandArgs.length; index += 1) {
+    const argument = commandArgs[index];
+    if (argument === "--format") {
+      const value = commandArgs[index + 1];
+      if (!value || !["text", "json"].includes(value)) {
+        throw new Error('Expected --format to be followed by "text" or "json".');
+      }
+      format = value;
+      index += 1;
+    } else if (argument.startsWith("--format=")) {
+      format = argument.slice("--format=".length);
+      if (!["text", "json"].includes(format)) {
+        throw new Error('Expected --format to be "text" or "json".');
+      }
+    } else if (argument.startsWith("-")) {
+      throw new Error(`Unknown map option: ${argument}`);
+    } else if (!directorySeen) {
+      directory = argument;
+      directorySeen = true;
+    } else {
+      throw new Error("Map accepts only one directory argument.");
+    }
+  }
+
+  return { directory: path.resolve(process.cwd(), directory), format };
+}
+
+async function map(commandArgs) {
+  let options;
+  try {
+    options = parseMapArgs(commandArgs);
+  } catch (error) {
+    console.error(`${error.message}\nUsage: npx buildspec map [directory] [--format text|json]`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const loaded = await loadTraceabilityManifest(options.directory);
+  let result;
+  if (loaded.status === "missing") {
+    result = {
+      schema_version: 1,
+      manifest_schema_version: null,
+      manifest_status: "missing",
+      configured: false,
+      errors: [],
+      has_errors: false
+    };
+  } else if (loaded.status !== "valid") {
+    result = {
+      schema_version: 1,
+      manifest_schema_version: null,
+      manifest_status: "invalid",
+      configured: true,
+      errors: loaded.errors,
+      has_errors: true
+    };
+  } else {
+    result = { ...buildArchitectureMap(loaded.data), configured: true };
+  }
+
+  console.log(options.format === "json" ? JSON.stringify(result, null, 2) : formatArchitectureMap(result));
+  if (result.has_errors) process.exitCode = 1;
+}
+
 async function update() {
   if (!(await exists(path.join(target, ".architect")))) {
     console.error("No .architect workspace found. Run: npx buildspec init");
@@ -307,6 +379,8 @@ if (command === "--version" || command === "-v") {
   await status(args.slice(1));
 } else if (command === "trace") {
   await trace(args.slice(1));
+} else if (command === "map") {
+  await map(args.slice(1));
 } else {
   console.error(`Unknown command: ${command}\n`);
   help();
