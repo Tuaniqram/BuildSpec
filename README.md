@@ -74,7 +74,7 @@ npx buildspec --version
 
 - `init` adds the agent instructions and `.architect/` workspace without overwriting existing files.
 - `doctor` diagnoses the workspace: it checks essential files and directories, validates `.architect/project.yaml` against the project schema, and runs deterministic architecture checks (artifact completeness, unresolved decisions, broken references). It reports actionable errors, warnings and fixes (errors exit non-zero; warnings do not).
-- `update` adds missing framework files while preserving customized files.
+- `update` adds missing framework files while preserving customized files.\n- `status` inventories project artifacts, stage, ADR metadata and diagnostics without inferring implementation progress.\n- `trace` validates the optional traceability manifest and reports requirement/verification coverage; `--strict` fails when required links are incomplete.\n- `map` prints a deterministic architecture/traceability graph in text or JSON.\n- `handoff` creates a source-linked implementation briefing for a coding agent and refuses to overwrite existing files.\n\nThe traceability manifest is optional, and existing workspaces remain compatible without it. Declared links and coverage do not prove semantic requirement satisfaction, implementation completion or test execution. See [Traceability](docs/traceability.md), [Architecture map](docs/architecture-map.md), and [Implementation handoff](docs/implementation-handoff.md).
 
 ## Repository map
 
@@ -106,7 +106,7 @@ Agents may investigate and recommend. They must not silently approve their own c
 
 ## Project status
 
-**Version 0.4.0 — Configuration validation, diagnostics, onboarding and architecture validation.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
+**Version 0.5.0 — Project inventory, traceability validation, architecture mapping and agent handoff.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
 
 ## Contributing
 
