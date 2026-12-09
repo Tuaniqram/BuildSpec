@@ -29,6 +29,7 @@ Usage:
   npx buildspec update [directory]
   npx buildspec status [directory] [--format text|json]
   npx buildspec trace [directory] [--strict] [--format text|json]
+  npx buildspec map [directory] [--format text|json]
   npx buildspec --version
 
 Commands:
