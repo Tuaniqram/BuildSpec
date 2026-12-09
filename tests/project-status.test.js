@@ -152,3 +152,56 @@ test("workspace filesystem helper rejects paths that escape the workspace", asyn
     await rm(outside, { recursive: true, force: true });
   }
 });
+
+
+test("workspace filesystem helper rejects an external symlinked directory", async (t) => {
+  const target = await workspace();
+  const outside = await mkdtemp(path.join(os.tmpdir(), "buildspec-outside-"));
+  try {
+    const externalDirectory = path.join(outside, "linked");
+    await mkdir(externalDirectory);
+    await writeFile(path.join(externalDirectory, "private.md"), "external");
+    const linkPath = path.join(target, ".architect", "requirements");
+    await rm(linkPath, { recursive: true, force: true });
+    try {
+      await symlink(externalDirectory, linkPath, "junction");
+    } catch (error) {
+      if (["EPERM", "EACCES", "ENOTSUP", "EINVAL"].includes(error.code)) {
+        t.skip(`Directory symbolic links are unavailable on this platform: ${error.code}`);
+        return;
+      }
+      throw error;
+    }
+
+    const { workspaceReaddir } = await import("../cli/lib/workspace-filesystem.js");
+    await assert.rejects(
+      workspaceReaddir(target, ".architect/requirements"),
+      (error) => error.code === "EWORKSPACEBOUNDARY"
+    );
+  } finally {
+    await rm(target, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test("workspace filesystem helper permits a symlink whose target stays inside the workspace", async (t) => {
+  const target = await workspace();
+  try {
+    const actual = path.join(target, ".architect", "inside.md");
+    const link = path.join(target, ".architect", "inside-link.md");
+    await writeFile(actual, "workspace content");
+    try {
+      await symlink(actual, link, "file");
+    } catch (error) {
+      if (["EPERM", "EACCES", "ENOTSUP", "EINVAL"].includes(error.code)) {
+        t.skip(`Symbolic links are unavailable on this platform: ${error.code}`);
+        return;
+      }
+      throw error;
+    }
+    const { workspaceReadFile } = await import("../cli/lib/workspace-filesystem.js");
+    assert.equal(await workspaceReadFile(target, ".architect/inside-link.md"), "workspace content");
+  } finally {
+    await rm(target, { recursive: true, force: true });
+  }
+});
