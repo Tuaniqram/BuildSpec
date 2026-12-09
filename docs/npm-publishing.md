@@ -9,29 +9,42 @@ The public package is named `buildspec`. The GitHub repository is the source of 
    npm view buildspec version
    npm view buildspec dist-tags
    ```
-2. Increment the release version in `package.json`, `VERSION`, `templates/project/project.yaml` (the generated `buildspec_version`) and version assertions in tests, then update `package-lock.json` (for example with `npm install --package-lock-only`). Do not change `schema_version` or the project schema unless the configuration contract itself changes.
-3. Run all local checks:
+2. Increment the release version in `package.json`, `VERSION`, `templates/project/project.yaml` (the generated `buildspec_version`), then update `package-lock.json` (for example with `npm install --package-lock-only`) and add a `CHANGELOG.md` entry. Do not change `schema_version` or the project schema unless the configuration contract itself changes.
+3. Run the full local gate:
    ```bash
-   python scripts/validate-framework.py
-   python -m unittest discover -s tests -v
-   npm test
-   npm pack --dry-run
+   npm run verify
    ```
-4. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor`, `buildspec update`, `buildspec status`, `buildspec trace`, `buildspec map`, `buildspec impact` (with a valid manifest), and `buildspec handoff`. Verify that an absent manifest remains optional, a valid manifest produces deterministic trace/map/impact reports, strict mode fails for incomplete required links, customizations are preserved, invalid configuration fails, and handoff refuses to overwrite an existing file.
+   This runs the Node tests, framework validation (`scripts/validate-framework.py`), the Python tests and `npm pack --dry-run`.
+4. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor`, `buildspec update`, `buildspec status`, `buildspec trace`, `buildspec map`, `buildspec impact` (including an unknown-target case), and `buildspec handoff`. Verify that an absent manifest remains optional, a valid manifest produces deterministic reports, strict mode fails for incomplete required links, customizations are preserved, invalid configuration fails, and handoff refuses to overwrite an existing file.
 5. Confirm the package contains the CLI, framework, templates, schemas, integration guides, documentation (including traceability, map, impact analysis and handoff guides), examples, agent instruction files, README and license.
 6. Review the GitHub Actions validation workflow.
 
-## Publish
+## Publish (automated with provenance)
 
-Publishing is intentionally a maintainer action and is not automated by this repository. Do not commit npm access tokens or other credentials.
+Releases publish through `.github/workflows/release.yml` when a `v*` tag is pushed. The workflow verifies the tag matches `package.json`, runs `npm run verify`, and publishes with `npm publish --provenance --access public` using OIDC (`id-token: write`).
+
+1. Ensure CI is green on `main` and the working tree is clean.
+2. Create and push an annotated tag matching the release version:
+   ```bash
+   git tag -a v0.6.1 -m "v0.6.1"
+   git push origin v0.6.1
+   ```
+3. The workflow publishes the package with a provenance attestation.
+
+Configuration: add an `NPM_TOKEN` repository secret (an npm automation token allowed to publish `buildspec`), or configure npm trusted publishing for this repository and remove the token. Never commit tokens.
+
+`prepublishOnly` runs `npm run verify`, so even a manual publish re-runs the full local gate.
+
+### Manual fallback (not recommended)
 
 ```bash
 npm login
 npm whoami
-npm publish
+npm run verify
+npm publish --provenance --access public
 ```
 
-For an unscoped public package, `npm publish` publishes publicly; no scoped-package access flag is required. Follow the npm account's configured two-factor authentication policy.
+Publishing is a maintainer action. Do not publish from an unreviewed working tree or before CI passes.
 
 ## Verify
 
@@ -53,4 +66,5 @@ A published version is immutable. If a release has been published with incorrect
 - Never publish from an unreviewed working tree.
 - Never publish a version until CI passes.
 - Keep `latest` pointed at the stable release; use prerelease tags for experiments.
+- Prefer the provenance workflow; avoid untagged local publishes.
 - Do not publish secrets, private project context or generated user data.

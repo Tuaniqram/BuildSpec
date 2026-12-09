@@ -34,16 +34,23 @@ A connected artifact is **potentially related**, not automatically affected. Con
 
 The traceability manifest remains optional for BuildSpec generally. The `impact` command requires a valid manifest because it has no source of declared relationships otherwise.
 
-- Missing manifest: clear error and non-zero exit code.
-- Invalid manifest or invalid relationship: diagnostics and non-zero exit code.
-- Unknown artifact ID: exact-ID error and non-zero exit code.
-- Isolated artifact: successful report with zero related artifacts.
+- Missing manifest: clear error and non-zero exit code (`status: "manifest_missing"`).
+- Invalid manifest or invalid relationship: diagnostics and non-zero exit code (`status: "manifest_invalid"`).
+- Unknown artifact ID: a `Target: not found` error and non-zero exit code (`status: "unknown_target"`). The manifest itself remains **valid**; only the requested ID is unknown.
+- Isolated artifact: successful report with zero related artifacts (`status: "isolated"`).
+- Successful analysis: `status: "ok"`.
 
 Other commands continue to work when the optional manifest is absent.
 
 ## JSON output
 
-The report has a top-level `schema_version: 1` and `report_type: "impact"`. It includes `target`, `summary`, `related_artifacts`, `diagnostics`, and explicit `limitations`. The report schema version is independent of the package and manifest versions.
+The report has a top-level `schema_version: 1` and `report_type: "impact"`. It includes:
+
+- `status`: one of `ok`, `isolated`, `unknown_target`, `manifest_missing`, `manifest_invalid`.
+- `manifest_status`: `valid`, `missing`, or `invalid` — the state of the manifest itself, independent of the target lookup.
+- `target`, `summary`, `related_artifacts`, `diagnostics`, and explicit `limitations`.
+
+`manifest_status` describes the manifest. A valid manifest with an unknown target reports `manifest_status: "valid"` and `status: "unknown_target"`, so consumers must not treat every non-`ok` status as a broken manifest. The report schema version is independent of the package and manifest versions.
 
 ## Safety and compatibility
 

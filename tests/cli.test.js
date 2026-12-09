@@ -49,7 +49,9 @@ test("init creates a complete workspace, prints next steps, and doctor accepts i
     assert.match(initOutput, /npx buildspec doctor/);
 
     const config = await readFile(path.join(target, ".architect/project.yaml"), "utf8");
-    assert.match(config, /buildspec_version:\s*"0\.6\.0"/);
+    const packageJson = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8"));
+    const escapedVersion = packageJson.version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.match(config, new RegExp(`buildspec_version:\\s*"${escapedVersion}"`));
 
     const result = spawnSync(process.execPath, [CLI, "doctor", target], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stdout + result.stderr);
