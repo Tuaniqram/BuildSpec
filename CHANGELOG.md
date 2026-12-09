@@ -2,6 +2,12 @@
 
 ## Unreleased — 0.4.0 (development)
 
+### Architecture validation (PR 4)
+- Add deterministic architecture diagnostics to `doctor`: stage-appropriate artifact completeness, conditional data/API/security/deployment artifacts driven by explicit configuration, unresolved `decisions.architecture_style` (ERROR at architecture stage or later), and decision-record checks.
+- Add a minimal ADR template and validate only existing `.architect/decisions/ADR-*.md` files (proposed/awaiting approval, accepted without approver or rationale, missing superseded references). BuildSpec never approves decisions.
+- Extend the conservative reference scan to architecture artifacts and check `PROJECT_CONTEXT.md` against `project.yaml` for explicitly defined name/stage mismatches. These findings are warnings.
+- Preserve configuration validation, workspace-integrity checks, severity model, exit codes and v0.3.0 compatibility.
+
 ### Onboarding and agent instructions (PR 3)
 - Add `.architect/START_HERE.md`, a concise generated onboarding guide, and surface it from `init` output.
 - Strengthen the canonical `AGENTS.md` (requirements before implementation, human approval, validation against acceptance criteria, test evidence, preserving user customizations); keep `CLAUDE.md` and integration guides as pointers to it instead of duplicated rules.

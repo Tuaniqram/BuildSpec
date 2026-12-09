@@ -7,6 +7,7 @@ Templates are reusable starting points under `.architect/templates/`. Copy one i
 | `requirements/PRD.md` | Problem, goals, scope, functional and non-functional requirements, traceability | 02 requirements |
 | `requirements/USER_STORIES.md` | User stories with stable IDs and acceptance criteria | 02 requirements |
 | `architecture/ARCHITECTURE.md` | Boundaries, components, data flows, trade-offs, ADR links | 03 architecture |
+| `architecture/ADR.md` | Architecture decision record with status, approver, rationale and consequences | 03 architecture |
 | `database/DATABASE_DESIGN.md` | Entities, relationships, constraints, retention, migrations | 04 technical design |
 | `database/ERD.mmd` | Mermaid entity-relationship sketch | 04 technical design |
 | `api/API_SPECIFICATION.md` | Endpoints, permissions, request/response and error contracts | 04 technical design |

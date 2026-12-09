@@ -1,12 +1,11 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { validateProjectConfigFile } from "./config-validation.js";
+import { SEVERITY } from "./severity.js";
+import { extractReferences, resolveReference } from "./markdown-references.js";
+import { runArchitectureDiagnostics } from "./architecture-diagnostics.js";
 
-export const SEVERITY = Object.freeze({
-  ERROR: "ERROR",
-  WARNING: "WARNING",
-  INFO: "INFO"
-});
+export { SEVERITY } from "./severity.js";
 
 export const REQUIRED_FILES = [
   "AGENTS.md",
@@ -71,81 +70,6 @@ function isUnderMissingDirectory(relative, missingDirectories) {
     }
   }
   return false;
-}
-
-function stripFencedCodeBlocks(markdown) {
-  const lines = markdown.split(/\r?\n/);
-  let fence = null;
-  const kept = [];
-
-  for (const line of lines) {
-    const match = line.match(/^\s*(`{3,}|~{3,})/);
-    if (match) {
-      const marker = match[1][0];
-      if (!fence) {
-        fence = marker;
-        continue;
-      }
-      if (marker === fence) {
-        fence = null;
-        continue;
-      }
-    }
-    if (!fence) {
-      kept.push(line);
-    }
-  }
-
-  return kept.join("\n");
-}
-
-function extractReferences(markdown) {
-  const text = stripFencedCodeBlocks(markdown);
-  const references = new Set();
-  const pattern = /\[[^\]]*\]\(\s*([^)\s]+)(?:\s+"[^"]*")?\s*\)|`([^`\n]+)`/g;
-  let match;
-
-  while ((match = pattern.exec(text)) !== null) {
-    const raw = (match[1] || match[2] || "").trim();
-    if (raw) {
-      references.add(raw);
-    }
-  }
-
-  return references;
-}
-
-function resolveReference(raw, fromRelative) {
-  const reference = raw.split("#")[0].split("?")[0].trim();
-  if (!reference) {
-    return null;
-  }
-  if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(reference) || reference.startsWith("#")) {
-    return null;
-  }
-  if (/[<>*{}|]/.test(reference) || /\s/.test(reference) || reference.endsWith("/")) {
-    return null;
-  }
-
-  const looksLikePath =
-    reference.startsWith(".architect/") ||
-    reference === "AGENTS.md" ||
-    reference === "CLAUDE.md" ||
-    reference.startsWith("./") ||
-    reference.startsWith("../");
-  if (!looksLikePath) {
-    return null;
-  }
-
-  const resolved = reference.startsWith(".architect/") || reference === "AGENTS.md" || reference === "CLAUDE.md"
-    ? path.posix.normalize(reference)
-    : path.posix.normalize(path.posix.join(path.posix.dirname(fromRelative), reference));
-
-  if (resolved.startsWith("..") || !path.posix.extname(resolved)) {
-    return null;
-  }
-
-  return resolved;
 }
 
 async function collectReferenceDiagnostics(target) {
@@ -312,6 +236,7 @@ export async function runDiagnostics(target) {
 
   let configValid = false;
   let configInvalid = false;
+  let configData;
   const configRelative = ".architect/project.yaml";
   const configFile = fileResults.find((entry) => entry.relative === configRelative);
   if (configFile && configFile.state !== "missing") {
@@ -319,6 +244,7 @@ export async function runDiagnostics(target) {
       const result = await validateProjectConfigFile(target);
       if (result.status === "valid") {
         configValid = true;
+        configData = result.data;
         if (result.legacy) {
           diagnostics.push({
             severity: SEVERITY.INFO,
@@ -364,6 +290,29 @@ export async function runDiagnostics(target) {
     detail: referenceWarnings > 0 ? `${referenceWarnings} warning(s)` : undefined
   });
 
+  let architectureRan = false;
+  if (configValid && configData) {
+    const architecture = await runArchitectureDiagnostics(target, configData, { requiredFiles: REQUIRED_FILES });
+    architectureRan = architecture.ran;
+    diagnostics.push(...architecture.diagnostics);
+  }
+  const architectureDiagnostics = diagnostics.filter((entry) => entry.category === "architecture");
+  const architectureErrors = architectureDiagnostics.filter((entry) => entry.severity === SEVERITY.ERROR).length;
+  const architectureWarnings = architectureDiagnostics.filter((entry) => entry.severity === SEVERITY.WARNING).length;
+  checks.push({
+    label: "Architecture validation",
+    status: !architectureRan
+      ? "skip"
+      : architectureErrors > 0
+        ? "fail"
+        : architectureWarnings > 0
+          ? "warn"
+          : "pass",
+    detail: !architectureRan
+      ? "skipped (valid configuration required)"
+      : `${architectureErrors} error(s), ${architectureWarnings} warning(s)`
+  });
+
   const order = { ERROR: 0, WARNING: 1, INFO: 2 };
   diagnostics.sort((left, right) => order[left.severity] - order[right.severity]);
 
@@ -384,7 +333,8 @@ export async function runDiagnostics(target) {
 }
 
 function formatDiagnostic(diagnostic) {
-  const lines = [`  ${diagnostic.severity}  ${diagnostic.target}`, `    Problem: ${diagnostic.problem}`];
+  const category = diagnostic.category ? `[${diagnostic.category}] ` : "";
+  const lines = [`  ${diagnostic.severity}  ${category}${diagnostic.target}`, `    Problem: ${diagnostic.problem}`];
   if (diagnostic.why) {
     lines.push(`    Why: ${diagnostic.why}`);
   }

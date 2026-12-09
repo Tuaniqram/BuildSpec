@@ -13,6 +13,7 @@ class FrameworkStructureTests(unittest.TestCase):
             "framework/workflows/01-initialize.md",
             "templates/project/project.yaml",
             "templates/project/START_HERE.md",
+            "templates/architecture/ADR.md",
             "schemas/project.schema.json",
         ]
         for path in required:
