@@ -1,5 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
-import path from "node:path";
+import { workspaceReadFile, workspaceStat } from "./workspace-filesystem.js";
 import { validateProjectConfigFile } from "./config-validation.js";
 import { SEVERITY } from "./severity.js";
 import { extractReferences, resolveReference } from "./markdown-references.js";
@@ -43,11 +42,12 @@ function display(file) {
   return file.replace(/\\/g, "/");
 }
 
-async function inspectFile(absolutePath) {
+async function inspectFile(target, relativePath) {
   let info;
   try {
-    info = await stat(absolutePath);
-  } catch {
+    info = await workspaceStat(target, relativePath);
+  } catch (error) {
+    if (error.code === "EWORKSPACEBOUNDARY") return { exists: true, isFile: false, unsafe: true };
     return { exists: false, isFile: false };
   }
 
@@ -56,7 +56,7 @@ async function inspectFile(absolutePath) {
   }
 
   try {
-    const content = await readFile(absolutePath, "utf8");
+    const content = await workspaceReadFile(target, relativePath, "utf8");
     return { exists: true, isFile: true, empty: content.trim().length === 0, content };
   } catch {
     return { exists: true, isFile: true, unreadable: true };
@@ -77,7 +77,7 @@ async function collectReferenceDiagnostics(target) {
   const seen = new Set();
 
   for (const fromRelative of REFERENCE_SCAN_FILES) {
-    const info = await inspectFile(path.join(target, fromRelative));
+    const info = await inspectFile(target, fromRelative);
     if (!info.isFile || info.unreadable || info.empty || typeof info.content !== "string") {
       continue;
     }
@@ -95,20 +95,22 @@ async function collectReferenceDiagnostics(target) {
       seen.add(key);
 
       let exists = false;
+      let unsafe = false;
       try {
-        exists = (await stat(path.join(target, resolved))).isFile();
-      } catch {
+        exists = (await workspaceStat(target, resolved)).isFile();
+      } catch (error) {
+        unsafe = error.code === "EWORKSPACEBOUNDARY";
         exists = false;
       }
 
       if (!exists) {
         diagnostics.push({
-          severity: SEVERITY.WARNING,
+          severity: unsafe ? SEVERITY.ERROR : SEVERITY.WARNING,
           scope: "reference",
           target: display(resolved),
-          problem: `Referenced file is missing (referenced from ${display(fromRelative)}).`,
-          why: "Broken references can mislead agents and readers into expecting guidance that is not present.",
-          fix: "Restore the referenced file (for example with `npx buildspec update`) or update the reference."
+          problem: unsafe ? `Referenced path resolves outside the workspace (referenced from ${display(fromRelative)}); it was not accessed.` : `Referenced file is missing (referenced from ${display(fromRelative)}).`,
+          why: unsafe ? "BuildSpec limits workspace inspection to paths contained by the project root." : "Broken references can mislead agents and readers into expecting guidance that is not present.",
+          fix: unsafe ? "Replace the external symbolic link with a workspace-contained file or update the reference." : "Restore the referenced file (for example with `npx buildspec update`) or update the reference."
         });
       }
     }
@@ -125,9 +127,11 @@ export async function runDiagnostics(target) {
   const directoryResults = [];
   for (const relative of ESSENTIAL_DIRECTORIES) {
     let ok = false;
+    let unsafe = false;
     try {
-      ok = (await stat(path.join(target, relative))).isDirectory();
-    } catch {
+      ok = (await workspaceStat(target, relative)).isDirectory();
+    } catch (error) {
+      unsafe = error.code === "EWORKSPACEBOUNDARY";
       ok = false;
     }
     directoryResults.push({ relative, ok });
@@ -137,9 +141,9 @@ export async function runDiagnostics(target) {
         severity: SEVERITY.ERROR,
         scope: "directory",
         target: display(relative),
-        problem: "Essential directory is missing.",
-        why: "BuildSpec initialization creates this directory to organize workspace artifacts.",
-        fix: UPDATE_FIX
+        problem: unsafe ? "Essential directory resolves outside the workspace and was not scanned." : "Essential directory is missing.",
+        why: unsafe ? "Workspace diagnostics must not enumerate directories outside the project root." : "BuildSpec initialization creates this directory to organize workspace artifacts.",
+        fix: unsafe ? "Replace the external symbolic link with a real directory inside the workspace." : UPDATE_FIX
       });
     }
   }
@@ -151,7 +155,7 @@ export async function runDiagnostics(target) {
 
   const fileResults = [];
   for (const relative of REQUIRED_FILES) {
-    const info = await inspectFile(path.join(target, relative));
+    const info = await inspectFile(target, relative);
     let state = "ok";
 
     if (!info.exists) {
@@ -167,14 +171,14 @@ export async function runDiagnostics(target) {
         });
       }
     } else if (!info.isFile) {
-      state = "not-file";
+      state = info.unsafe ? "unsafe" : "not-file";
       diagnostics.push({
         severity: SEVERITY.ERROR,
         scope: "file",
         target: display(relative),
-        problem: "Required path is not a regular file.",
-        why: "A directory, symlink or special file cannot serve as the expected artifact.",
-        fix: "Replace it with the expected file, or restore it from the BuildSpec package."
+        problem: info.unsafe ? "Required path resolves outside the workspace and was not read." : "Required path is not a regular file.",
+        why: info.unsafe ? "Workspace diagnostics must not read files or directories outside the project root." : "A directory, symlink or special file cannot serve as the expected artifact.",
+        fix: info.unsafe ? "Replace the external symbolic link with a regular workspace file or a link whose target remains inside the workspace." : "Replace it with the expected file, or restore it from the BuildSpec package."
       });
     } else if (info.unreadable) {
       state = "unreadable";

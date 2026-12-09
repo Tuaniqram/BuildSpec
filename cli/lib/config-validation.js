@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { workspaceReadFile } from "./workspace-filesystem.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -132,7 +133,7 @@ export async function validateProjectConfigFile(target) {
   const displayPath = ".architect/project.yaml";
   let source;
   try {
-    source = await readFile(path.join(target, CONFIG_RELATIVE_PATH), "utf8");
+    source = await workspaceReadFile(target, CONFIG_RELATIVE_PATH, "utf8");
   } catch (error) {
     if (error && error.code === "ENOENT") {
       return { status: "missing", errors: [`${displayPath}: configuration file is missing`] };
