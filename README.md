@@ -73,7 +73,7 @@ BuildSpec 0.5.0 introduced deterministic project inventory and explicit traceabi
 - `handoff` generates an evidence-linked implementation briefing for a coding agent and refuses to overwrite an existing handoff.
 - `impact` identifies potentially related artifacts and shortest declared relationship paths before a change; connectivity is not proof of semantic impact.
 
-See [Project status](docs/project-status.md), [Traceability](docs/traceability.md), [Architecture map](docs/architecture-map.md), and [Implementation handoff](docs/implementation-handoff.md).
+See [Project status](docs/project-status.md), [Traceability](docs/traceability.md), [Architecture map](docs/architecture-map.md), [Change Impact Analysis](docs/impact-analysis.md), and [Implementation handoff](docs/implementation-handoff.md).
 
 ## CLI commands
 
