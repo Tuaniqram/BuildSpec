@@ -13,9 +13,10 @@ async function makeTempProject() {
   return mkdtemp(path.join(os.tmpdir(), "buildspec-test-"));
 }
 
-test("version command reports package version", () => {
+test("version command reports package version", async () => {
   const output = execFileSync(process.execPath, [CLI, "--version"], { encoding: "utf8" }).trim();
-  assert.equal(output, "0.4.0");
+  const packageJson = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8"));
+  assert.equal(output, packageJson.version);
 });
 
 test("help uses the public unscoped npm package name", () => {
