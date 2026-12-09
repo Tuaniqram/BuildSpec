@@ -86,18 +86,24 @@ test("impact analysis traverses branches and returns one deterministic shortest 
 
 test("cycles terminate and each artifact is returned once", () => {
   const manifest = emptyManifest();
-  manifest.artifacts.components.push(
-    { id: "COMP-001", title: "One", source: "one.md" },
-    { id: "COMP-002", title: "Two", source: "two.md" }
+  manifest.artifacts.requirements.push(
+    { id: "REQ-001", title: "One", source: "one.md" },
+    { id: "REQ-002", title: "Two", source: "two.md" }
   );
-  manifest.artifacts.decisions.push({ id: "ADR-001", title: "Decision", source: "adr.md" });
+  manifest.artifacts.components.push(
+    { id: "COMP-001", title: "One", source: "component-one.md" },
+    { id: "COMP-002", title: "Two", source: "component-two.md" }
+  );
   manifest.relationships.push(
-    { from: "COMP-001", to: "ADR-001", type: "governed_by" },
-    { from: "COMP-002", to: "ADR-001", type: "governed_by" }
+    { from: "REQ-001", to: "COMP-001", type: "satisfied_by" },
+    { from: "REQ-001", to: "COMP-002", type: "satisfied_by" },
+    { from: "REQ-002", to: "COMP-001", type: "satisfied_by" },
+    { from: "REQ-002", to: "COMP-002", type: "satisfied_by" }
   );
   const result = buildImpactAnalysis(manifest, "COMP-001");
-  assert.deepEqual(result.related_artifacts.map((item) => item.id), ["ADR-001", "COMP-002"]);
-  assert.equal(new Set(result.related_artifacts.map((item) => item.id)).size, 2);
+  assert.deepEqual(result.related_artifacts.map((item) => item.id), ["REQ-001", "REQ-002", "COMP-002"]);
+  assert.equal(new Set(result.related_artifacts.map((item) => item.id)).size, 3);
+  assert.equal(result.related_artifacts.find((item) => item.id === "COMP-002").distance, 2);
 });
 
 test("isolated artifacts return a successful empty impact report", () => {
