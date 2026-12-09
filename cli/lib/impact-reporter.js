@@ -5,16 +5,30 @@ function formatPath(path) {
   }).join(" / ");
 }
 
+function appendDiagnostics(lines, diagnostics) {
+  if (!diagnostics || diagnostics.length === 0) return;
+  lines.push("");
+  lines.push("Diagnostics:");
+  for (const item of diagnostics) {
+    lines.push(`  ${item.severity} ${item.code}: ${item.problem}`);
+    if (item.fix) lines.push(`    Fix: ${item.fix}`);
+  }
+}
+
 export function formatImpactReport(result) {
   const lines = ["BuildSpec Change Impact", "======================="];
 
   if (result.manifest_status !== "valid") {
     lines.push(`Manifest: ${result.manifest_status}`);
     if (result.error) lines.push(result.error);
-    for (const item of result.diagnostics || []) {
-      lines.push(`  ${item.severity} ${item.code}: ${item.problem}`);
-      if (item.fix) lines.push(`    Fix: ${item.fix}`);
-    }
+    appendDiagnostics(lines, result.diagnostics);
+    return lines.join("\n");
+  }
+
+  if (!result.target) {
+    lines.push("Target: not found");
+    if (result.error) lines.push(result.error);
+    appendDiagnostics(lines, result.diagnostics);
     return lines.join("\n");
   }
 
@@ -35,13 +49,7 @@ export function formatImpactReport(result) {
     }
   }
 
-  if (result.diagnostics.length > 0) {
-    lines.push("");
-    lines.push("Diagnostics:");
-    for (const item of result.diagnostics) {
-      lines.push(`  ${item.severity} ${item.code}: ${item.problem}`);
-    }
-  }
+  appendDiagnostics(lines, result.diagnostics);
 
   lines.push("");
   lines.push("Interpretation: connectivity shows declared structural relationships, not confirmed semantic impact, approval, implementation progress or test completion.");

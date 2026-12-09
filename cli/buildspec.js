@@ -397,6 +397,7 @@ async function impact(commandArgs) {
     result = {
       schema_version: 1,
       report_type: "impact",
+      status: "manifest_missing",
       manifest_status: "missing",
       target: null,
       summary: { related_artifacts: 0, maximum_distance: 0, isolated: false },
@@ -412,6 +413,7 @@ async function impact(commandArgs) {
     result = {
       schema_version: 1,
       report_type: "impact",
+      status: "manifest_invalid",
       manifest_status: "invalid",
       target: null,
       summary: { related_artifacts: 0, maximum_distance: 0, isolated: false },
@@ -434,7 +436,7 @@ async function impact(commandArgs) {
   }
 
   console.log(options.format === "json" ? JSON.stringify(result, null, 2) : formatImpactReport(result));
-  if (result.manifest_status !== "valid") process.exitCode = 1;
+  if (result.status !== "ok" && result.status !== "isolated") process.exitCode = 1;
 }
 
 function parseHandoffArgs(commandArgs) {

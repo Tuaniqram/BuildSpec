@@ -26,6 +26,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run CLI tests
         run: npm test
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+        continue-on-error: true
       - name: Verify npm package contents
         run: npm pack --dry-run
       - name: Smoke-test packed CLI package
@@ -77,6 +80,15 @@ jobs:
               type: satisfied_by
           YAML
           "$cli" impact COMP-001 "$tmp/project" --format json | node -e 'let input = ""; process.stdin.on("data", chunk => input += chunk); process.stdin.on("end", () => { const report = JSON.parse(input); if (report.manifest_status !== "valid" || report.related_artifacts.length !== 1 || report.related_artifacts[0].id !== "REQ-001") process.exit(1); });'
+          if "$cli" impact REQ-404 "$tmp/project" > "$tmp/unknown-impact.txt" 2>&1; then
+            echo "expected unknown impact target to exit non-zero" >&2
+            exit 1
+          fi
+          grep -F "Target: not found" "$tmp/unknown-impact.txt"
+          if grep -Fq "Manifest: invalid" "$tmp/unknown-impact.txt"; then
+            echo "unknown target must not be reported as an invalid manifest" >&2
+            exit 1
+          fi
           "$cli" handoff "$tmp/project"
           test -f "$tmp/project/.architect/implementation/HANDOFF.md"
           if "$cli" handoff "$tmp/project"; then
@@ -109,3 +121,27 @@ jobs:
           printf '# Architecture\n' > "$tmp/project/.architect/architecture/ARCHITECTURE.md"
           printf 'schema_version: 1\nbuildspec_version: "%s"\nproject:\n  name: "demo"\n  stage: "architecture"\ndecisions:\n  architecture_style: "modular-monolith"\ngovernance:\n  require_architecture_approval: true\n  require_destructive_migration_approval: true\n  require_security_boundary_approval: true\n' "$version" > "$tmp/project/.architect/project.yaml"
           "$cli" doctor "$tmp/project"
+
+  node-matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["18", "20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Run CLI tests
+        run: npm test
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4

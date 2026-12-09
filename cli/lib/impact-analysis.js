@@ -16,12 +16,19 @@ function compareSteps(left, right) {
  * move forward or backward across a declared relationship.
  *
  * Connectivity is structural evidence only; it does not prove semantic impact.
+ *
+ * Report status values:
+ * - "ok":               manifest valid, target found, related artifacts returned
+ * - "isolated":         manifest valid, target found, no declared relationships
+ * - "unknown_target":   manifest valid, but the requested ID is not declared
+ * - "manifest_invalid": manifest or its relationships contain errors
  */
 export function buildImpactAnalysis(manifest, targetId) {
   const analysis = analyzeTraceability(manifest);
   const base = {
     schema_version: 1,
     report_type: "impact",
+    status: "ok",
     manifest_status: "valid",
     target: null,
     summary: {
@@ -40,6 +47,7 @@ export function buildImpactAnalysis(manifest, targetId) {
   if (analysis.has_errors) {
     return {
       ...base,
+      status: "manifest_invalid",
       manifest_status: "invalid",
       diagnostics: analysis.diagnostics,
       error: "Traceability relationships contain errors; resolve them before impact analysis."
@@ -50,7 +58,7 @@ export function buildImpactAnalysis(manifest, targetId) {
   if (matches.length !== 1) {
     return {
       ...base,
-      manifest_status: "invalid",
+      status: "unknown_target",
       error: `Unknown artifact identifier "${targetId}".`,
       diagnostics: [
         ...analysis.diagnostics,
@@ -121,6 +129,7 @@ export function buildImpactAnalysis(manifest, targetId) {
 
   return {
     ...base,
+    status: relatedArtifacts.length === 0 ? "isolated" : "ok",
     target: {
       id: target.id,
       category: target.category,
