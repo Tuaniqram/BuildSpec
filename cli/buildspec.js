@@ -4,6 +4,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { formatReport, runDiagnostics } from "./lib/workspace-diagnostics.js";
+import { collectProjectInventory, formatStatusReport } from "./lib/project-inventory.js";
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = JSON.parse(await readFile(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -21,12 +22,14 @@ Usage:
   npx buildspec init [directory]
   npx buildspec doctor [directory]
   npx buildspec update [directory]
+  npx buildspec status [directory] [--format text|json]
   npx buildspec --version
 
 Commands:
   init      Add BuildSpec instructions, templates and project workspace.
   doctor    Diagnose the BuildSpec workspace and validate project configuration.
   update    Add missing framework files without overwriting project edits.
+  status    Inventory project artifacts, decisions, and diagnostics.
 
 Quick start:
   npx buildspec init my-project
@@ -132,6 +135,55 @@ async function doctor() {
   process.exitCode = result.hasErrors ? 1 : 0;
 }
 
+function parseStatusArgs(commandArgs) {
+  let directory = ".";
+  let format = "text";
+  let directorySeen = false;
+
+  for (let index = 0; index < commandArgs.length; index += 1) {
+    const argument = commandArgs[index];
+    if (argument === "--format") {
+      const value = commandArgs[index + 1];
+      if (!value || !["text", "json"].includes(value)) {
+        throw new Error('Expected --format to be followed by "text" or "json".');
+      }
+      format = value;
+      index += 1;
+    } else if (argument.startsWith("--format=")) {
+      format = argument.slice("--format=".length);
+      if (!["text", "json"].includes(format)) {
+        throw new Error('Expected --format to be "text" or "json".');
+      }
+    } else if (argument.startsWith("-")) {
+      throw new Error(`Unknown status option: ${argument}`);
+    } else if (!directorySeen) {
+      directory = argument;
+      directorySeen = true;
+    } else {
+      throw new Error("Status accepts only one directory argument.");
+    }
+  }
+
+  return { directory: path.resolve(process.cwd(), directory), format };
+}
+
+async function status(commandArgs) {
+  let options;
+  try {
+    options = parseStatusArgs(commandArgs);
+  } catch (error) {
+    console.error(`${error.message}\nUsage: npx buildspec status [directory] [--format text|json]`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const result = await collectProjectInventory(options.directory);
+  console.log(options.format === "json" ? JSON.stringify(result, null, 2) : formatStatusReport(result));
+  if (["invalid", "unreadable"].includes(result.project.configuration)) {
+    process.exitCode = 1;
+  }
+}
+
 async function update() {
   if (!(await exists(path.join(target, ".architect")))) {
     console.error("No .architect workspace found. Run: npx buildspec init");
@@ -170,6 +222,8 @@ if (command === "--version" || command === "-v") {
   await doctor();
 } else if (command === "update") {
   await update();
+} else if (command === "status") {
+  await status(args.slice(1));
 } else {
   console.error(`Unknown command: ${command}\n`);
   help();
