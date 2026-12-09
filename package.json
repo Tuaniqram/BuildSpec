@@ -1,6 +1,6 @@
 {
   "name": "buildspec",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "An architecture-first engineering framework for AI-assisted software development",
   "license": "MIT",
   "type": "module",
