@@ -1,42 +1,55 @@
 # Publishing the BuildSpec CLI to npm
 
-BuildSpec 0.2.0 includes the CLI source and npm package metadata. Publishing to npm is a separate release step and requires an npm account with permission to publish under the `@tuaniqram` scope.
+The public package is named `buildspec`. The GitHub repository is the source of truth for package contents and release metadata.
 
-## Pre-publish checklist
+## Before each release
 
-1. Confirm that the npm account controls the `@tuaniqram` scope. A GitHub username does not automatically grant an npm scope.
-2. Confirm package availability and access: `npm view @tuaniqram/buildspec`.
-3. Clone the repository and inspect the exact package contents.
-4. Run all local checks:
+1. Confirm the npm package name and current published version:
+   ```bash
+   npm view buildspec version
+   npm view buildspec dist-tags
+   ```
+2. Increment the version in `package.json`, `VERSION`, `templates/project/project.yaml`, `schemas/project.schema.json` and version assertions in tests.
+3. Run all local checks:
    ```bash
    python scripts/validate-framework.py
    python -m unittest discover -s tests -v
    npm test
    npm pack --dry-run
    ```
-5. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor` and `buildspec update`.
-6. Confirm the package contains the CLI, framework, templates, schemas, integration guides, documentation, agent instruction files, README and license.
-7. Confirm the version is synchronized in `package.json`, `VERSION` and `templates/project/project.yaml`.
+4. Install the generated tarball into a clean temporary project and test `buildspec --version`, `buildspec init`, `buildspec doctor` and `buildspec update`.
+5. Confirm the package contains the CLI, framework, templates, schemas, integration guides, documentation, examples, agent instruction files, README and license.
+6. Review the GitHub Actions validation workflow.
 
 ## Publish
 
-Only after all checks pass and scope ownership is confirmed:
+Publishing is intentionally a maintainer action and is not automated by this repository. Do not commit npm access tokens or other credentials.
 
 ```bash
 npm login
-npm publish --access public
+npm whoami
+npm publish
 ```
 
-Publishing is intentionally not automated by this repository. Do not commit npm access tokens or other credentials.
+For an unscoped public package, `npm publish` publishes publicly; no scoped-package access flag is required. Follow the npm account's configured two-factor authentication policy.
 
 ## Verify
 
 ```bash
-npm view @tuaniqram/buildspec version
-npx @tuaniqram/buildspec --version
-npx @tuaniqram/buildspec init my-project
+npm view buildspec version
+npm view buildspec bin --json
+npm dist-tag ls buildspec
+npx --yes buildspec@latest --version
+npx --yes buildspec@latest init my-project
 cd my-project
-npx @tuaniqram/buildspec doctor
+npx --yes buildspec@latest doctor
 ```
 
-A package version is immutable once published. Increment the version in `package.json` and synchronize the release metadata before each subsequent release.
+A published version is immutable. If a release has been published with incorrect contents, fix the source and publish a new version rather than trying to replace the existing version.
+
+## Release safety
+
+- Never publish from an unreviewed working tree.
+- Never publish a version until CI passes.
+- Keep `latest` pointed at the stable release; use prerelease tags for experiments.
+- Do not publish secrets, private project context or generated user data.
