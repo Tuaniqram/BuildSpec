@@ -18,6 +18,8 @@ REQUIRED = [
     "templates/project/WORKSPACE.md",
     "schemas/project.schema.json",
     "tests/cli.test.js",
+    "integrations/generic/README.md",
+    "docs/getting-started.md",
 ]
 
 def main() -> int:
@@ -45,6 +47,17 @@ def main() -> int:
         return 1
     if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
         print("Project schema must declare JSON Schema draft 2020-12.")
+        return 1
+    if schema.get("properties", {}).get("buildspec_version", {}).get("const") != version:
+        print("Project schema buildspec_version must match package.json.")
+        return 1
+    package_files = set(package.get("files", []))
+    for required_entry in ("cli/", "framework/", "templates/", "schemas/", "integrations/", "docs/"):
+        if required_entry not in package_files:
+            print(f"npm package files list is missing {required_entry}")
+            return 1
+    if package.get("publishConfig", {}).get("access") != "public":
+        print("npm publishConfig.access must be public for the intended scoped release.")
         return 1
 
     print(f"BuildSpec {version} structural validation passed.")
