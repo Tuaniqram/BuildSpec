@@ -26,3 +26,16 @@ jobs:
         run: npm test
       - name: Verify npm package contents
         run: npm pack --dry-run
+      - name: Smoke-test packed CLI package
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          npm pack --pack-destination "$tmp"
+          mkdir -p "$tmp/project" "$tmp/consumer"
+          npm install --prefix "$tmp/consumer" "$tmp/tuaniqram-buildspec-0.2.0.tgz"
+          cli="$tmp/consumer/node_modules/.bin/buildspec"
+          "$cli" --version | grep -Fx "0.2.0"
+          "$cli" init "$tmp/project"
+          "$cli" doctor "$tmp/project"
