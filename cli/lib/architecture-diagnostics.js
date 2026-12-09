@@ -294,7 +294,8 @@ async function checkDecisions(target, diagnostics) {
     let content;
     try {
       content = await workspaceReadFile(target, path.posix.join(decisionsDirectory, name), "utf8");
-    } catch {
+    } catch (error) {
+      if (error.code === "EWORKSPACEBOUNDARY") diagnostics.push(diagnostic(SEVERITY.ERROR, relative, "Decision record resolves outside the workspace and was not read.", "BuildSpec limits workspace reads to paths contained by the project root.", "Replace the external symbolic link with a workspace-contained file."));
       continue;
     }
 
@@ -498,13 +499,15 @@ async function checkArchitectureReferences(target, requiredFiles, adrIds, diagno
       seen.add(key);
 
       let exists = false;
+      let unsafe = false;
       try {
         exists = (await workspaceStat(target, resolved)).isFile();
       } catch (error) {
-        if (error.code === "EWORKSPACEBOUNDARY") diagnostics.push(diagnostic(SEVERITY.ERROR, resolved, "Referenced path resolves outside the workspace and was not inspected.", "BuildSpec limits workspace inspection to paths contained by the project root.", "Replace the external symbolic link with a workspace-contained path."));
+        unsafe = error.code === "EWORKSPACEBOUNDARY";
+        if (unsafe) diagnostics.push(diagnostic(SEVERITY.ERROR, resolved, "Referenced path resolves outside the workspace and was not inspected.", "BuildSpec limits workspace inspection to paths contained by the project root.", "Replace the external symbolic link with a workspace-contained path."));
         exists = false;
       }
-      if (!exists) {
+      if (!exists && !unsafe) {
         diagnostics.push(
           diagnostic(
             SEVERITY.WARNING,
