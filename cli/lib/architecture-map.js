@@ -36,7 +36,7 @@ export function findConnectedComponents(nodes, edges) {
       }
     }
 
-    members.sort((a, b) => a.localeCompare(b));
+    members.sort(compareText);
     components.push(members);
   }
 
