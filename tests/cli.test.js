@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile, access } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -9,15 +8,15 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = path.join(ROOT, "cli", "buildspec.js");
-const PACKAGE_VERSION = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
 
 async function makeTempProject() {
   return mkdtemp(path.join(os.tmpdir(), "buildspec-test-"));
 }
 
-test("version command reports package version", () => {
+test("version command reports package version", async () => {
   const output = execFileSync(process.execPath, [CLI, "--version"], { encoding: "utf8" }).trim();
-  assert.equal(output, PACKAGE_VERSION);
+  const packageJson = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8"));
+  assert.equal(output, packageJson.version);
 });
 
 test("help uses the public unscoped npm package name", () => {
@@ -49,7 +48,7 @@ test("init creates a complete workspace, prints next steps, and doctor accepts i
     assert.match(initOutput, /npx buildspec doctor/);
 
     const config = await readFile(path.join(target, ".architect/project.yaml"), "utf8");
-    assert.ok(config.includes('buildspec_version: "' + PACKAGE_VERSION + '"'));
+    assert.match(config, /buildspec_version:\s*"0\.5\.0"/);
 
     const result = spawnSync(process.execPath, [CLI, "doctor", target], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stdout + result.stderr);

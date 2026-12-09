@@ -1,37 +1,37 @@
 # Changelog
 
-## 0.5.0 — Project intelligence, traceability and agent handoff
+## 0.5.0 — Project intelligence and traceability
 
-### Project inventory and status
-- Add `buildspec status [directory] [--format text|json]` to inventory project identity, stage, known artifacts, ADR metadata and workspace diagnostics.
-- Keep file presence separate from implementation progress; status never infers completion.
+### Project inventory
+- Add `buildspec status` with deterministic text and versioned JSON output.
+- Inventory known project artifacts and ADR metadata without inferring implementation progress.
+- Reuse workspace diagnostics and report unsafe external artifact paths.
 
-### Traceability manifest and validation
-- Add an optional, versioned `.architect/traceability/traceability.yaml` manifest with stable artifact IDs and explicit requirement, component, decision, task and test relationships.
-- Validate YAML/schema, unique IDs, relationship endpoint categories, duplicate links, source files and workspace-contained paths.
-- Add `buildspec trace` with human and JSON reports, requirement/verification coverage, stable diagnostics and `--strict` mode.
-- Invalid links do not count toward coverage; empty categories are N/A. Coverage measures declared links, not semantic satisfaction or test outcomes.
+### Traceability
+- Add an optional v1 YAML traceability manifest and JSON Schema.
+- Define stable artifact identifiers for requirements (`REQ`), components (`COMP`), decisions (`ADR`), tasks (`TASK`) and tests (`TEST`).
+- Define explicit `satisfied_by`, `governed_by`, `implemented_by` and `verified_by` relationships.
+- Add `buildspec trace` with global ID checks, endpoint/category validation, duplicate-link detection, requirement coverage and verification coverage.
+- Add `--strict` mode for incomplete requirement or verification links.
+- Keep empty coverage denominators as `N/A`; invalid links never count.
 
-### Architecture map
-- Add `buildspec map` to render a deterministic in-memory graph from valid declared relationships.
-- Include isolated nodes and weakly connected groups; iterative traversal handles cycles.
-- Provide text and JSON output without a database, hosted service or browser runtime.
+### Architecture map and agent handoff
+- Add `buildspec map` with deterministic graph nodes, valid relationship edges, connected groups and JSON output.
+- Add `buildspec handoff` to generate an evidence-linked implementation briefing for coding agents.
+- Include only ADRs with explicitly accepted status and a recorded approver in the approved-decision section.
+- Refuse to overwrite existing handoff files and constrain output paths to the workspace.
 
-### Agent implementation handoff
-- Add `buildspec handoff` to generate an evidence-linked Markdown briefing from validated configuration and explicit manifest records.
-- Separate accepted ADRs with an explicit approver from decisions requiring review.
-- Refuse to overwrite existing files and reject unsafe output paths.
-- Keep source documents authoritative; never invent requirements, approvals, progress or test results.
-
-### Filesystem safety and compatibility
-- Bound workspace reads to the canonical workspace root and reject symlink escapes.
-- Keep the traceability manifest optional; existing v0.3.0 and v0.4.0 workspaces remain valid without it.
-- No project configuration schema migration, database, hosted LLM, vector store or mandatory network service.
+### Safety and compatibility
+- Centralize canonical workspace path checks for reads and directory scans.
+- Reject paths and symbolic links that resolve outside the workspace; allow links whose targets remain inside.
+- Keep traceability optional and preserve compatibility with 0.3.0 and 0.4.0 workspaces.
+- Add regression tests for symlink containment, traceability validation, graph traversal, handoff generation and packed-package smoke tests.
 
 ### Known limitations
-- Traceability and graph output are deterministic structural views; they do not prove semantic correctness or implementation completeness.
-- The handoff approval convention requires ADR source metadata with `Status: accepted` and a non-empty `Approver`.
-- Workspace canonical-path checks are best-effort and do not defend against concurrent filesystem mutation (TOCTOU).
+- Traceability coverage measures declared structural links, not semantic requirement satisfaction.
+- A test artifact link does not prove that a test ran or passed.
+- Filesystem containment is best-effort and does not protect against concurrent filesystem mutation (TOCTOU).
+- Anchor existence is not validated.
 
 ## 0.4.0 — Configuration validation, diagnostics, onboarding and architecture validation
 

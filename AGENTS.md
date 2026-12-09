@@ -8,6 +8,7 @@ You are working in a project that uses the BuildSpec architecture-first engineer
 2. Read `.architect/START_HERE.md` for a concise orientation, when present.
 3. Read the requirements, approved architecture, ADRs and technical contracts relevant to the task.
 4. Inspect the existing code and tests before proposing changes.
+5. Check whether an optional traceability manifest is configured. If present, run `npx buildspec trace` and inspect the relevant relationships; use `npx buildspec map` when graph context helps. Its absence is not evidence that requirements do not exist.
 
 ## Understand requirements before implementation
 
@@ -32,6 +33,8 @@ You are working in a project that uses the BuildSpec architecture-first engineer
 - Run the relevant tests and checks, and report the exact commands and observed results.
 - Never claim tests or validation passed unless they were actually run and observed.
 - Report changed files, evidence, deviations and unresolved risks.
+- Treat traceability links as declared relationships, not proof of semantic satisfaction or test execution. Never infer implementation progress from artifact presence or graph connectivity.
+- Use `npx buildspec handoff` when a new agent briefing is useful. It creates a new file and refuses to overwrite an existing handoff; review its source references before use.
 
 ## Preserve user work
 

@@ -63,18 +63,37 @@ BuildSpec does not prescribe a framework or force a particular architecture. Sta
 
 For existing repositories, use [Stack adoption guidance](docs/stack-adoption.md).
 
+## Project intelligence and traceability
+
+BuildSpec 0.5.0 adds deterministic project inventory and explicit traceability across requirements, architecture, implementation tasks and tests. The traceability manifest is optional; existing projects remain valid without it.
+
+- `status` inventories known artifacts, ADR records and diagnostics without inferring implementation progress.
+- `trace` validates manifest IDs and relationships, then reports requirement and verification coverage. Use `--strict` to fail on incomplete required links.
+- `map` renders a deterministic architecture/traceability graph in text or JSON.
+- `handoff` generates an evidence-linked implementation briefing for a coding agent and refuses to overwrite an existing handoff.
+
+See [Project status](docs/project-status.md), [Traceability](docs/traceability.md), [Architecture map](docs/architecture-map.md), and [Implementation handoff](docs/implementation-handoff.md).
+
 ## CLI commands
 
 ```bash
 npx buildspec init [directory]
 npx buildspec doctor [directory]
 npx buildspec update [directory]
+npx buildspec status [directory] [--format text|json]
+npx buildspec trace [directory] [--strict] [--format text|json]
+npx buildspec map [directory] [--format text|json]
+npx buildspec handoff [directory] [--output path]
 npx buildspec --version
 ```
 
 - `init` adds the agent instructions and `.architect/` workspace without overwriting existing files.
-- `doctor` diagnoses the workspace: it checks essential files and directories, validates `.architect/project.yaml` against the project schema, and runs deterministic architecture checks (artifact completeness, unresolved decisions, broken references). It reports actionable errors, warnings and fixes (errors exit non-zero; warnings do not).
-- `update` adds missing framework files while preserving customized files.\n- `status` inventories project artifacts, stage, ADR metadata and diagnostics without inferring implementation progress.\n- `trace` validates the optional traceability manifest and reports requirement/verification coverage; `--strict` fails when required links are incomplete.\n- `map` prints a deterministic architecture/traceability graph in text or JSON.\n- `handoff` creates a source-linked implementation briefing for a coding agent and refuses to overwrite existing files.\n\nThe traceability manifest is optional, and existing workspaces remain compatible without it. Declared links and coverage do not prove semantic requirement satisfaction, implementation completion or test execution. See [Traceability](docs/traceability.md), [Architecture map](docs/architecture-map.md), and [Implementation handoff](docs/implementation-handoff.md).
+- `doctor` diagnoses the workspace: it checks essential files and directories, validates `.architect/project.yaml` against the project schema, and runs deterministic architecture checks. It reports actionable errors, warnings and fixes (errors exit non-zero; warnings do not).
+- `update` adds missing framework files while preserving customized files.
+- `status` inventories project artifacts, decisions, and diagnostics; file presence is not progress evidence.
+- `trace` validates the optional traceability manifest and calculates coverage from valid explicit relationships only.
+- `map` shows the declared graph and connected groups; connectivity does not imply completion.
+- `handoff` generates a new `.architect/implementation/HANDOFF.md` from validated configuration and explicit manifest records. It will not overwrite an existing file.
 
 ## Repository map
 
@@ -84,7 +103,7 @@ npx buildspec --version
 - `framework/rules/` — reusable engineering principles.
 - `framework/workflows/` — lifecycle workflows.
 - `templates/` — reusable project artifacts.
-- `schemas/` — machine-readable configuration schema.
+- `schemas/` — machine-readable project configuration and traceability schemas.
 - `integrations/` — coding-agent adapters.
 - `examples/` — illustrative stack adoption scenarios.
 - `scripts/`, `tests/` — validation utilities and tests.
