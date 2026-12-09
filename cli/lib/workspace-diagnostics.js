@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { workspaceReadFile, workspaceStat } from "./workspace-filesystem.js";
 import path from "node:path";
 import { validateProjectConfigFile } from "./config-validation.js";
 import { SEVERITY } from "./severity.js";
@@ -43,10 +43,10 @@ function display(file) {
   return file.replace(/\\/g, "/");
 }
 
-async function inspectFile(absolutePath) {
+async function inspectFile(target, relativePath) {
   let info;
   try {
-    info = await stat(absolutePath);
+    info = await workspaceStat(target, relativePath);
   } catch {
     return { exists: false, isFile: false };
   }
@@ -56,7 +56,7 @@ async function inspectFile(absolutePath) {
   }
 
   try {
-    const content = await readFile(absolutePath, "utf8");
+    const content = await workspaceReadFile(target, relativePath, "utf8");
     return { exists: true, isFile: true, empty: content.trim().length === 0, content };
   } catch {
     return { exists: true, isFile: true, unreadable: true };
@@ -77,7 +77,7 @@ async function collectReferenceDiagnostics(target) {
   const seen = new Set();
 
   for (const fromRelative of REFERENCE_SCAN_FILES) {
-    const info = await inspectFile(path.join(target, fromRelative));
+    const info = await inspectFile(target, fromRelative);
     if (!info.isFile || info.unreadable || info.empty || typeof info.content !== "string") {
       continue;
     }
@@ -96,7 +96,7 @@ async function collectReferenceDiagnostics(target) {
 
       let exists = false;
       try {
-        exists = (await stat(path.join(target, resolved))).isFile();
+        exists = (await workspaceStat(target, resolved)).isFile();
       } catch {
         exists = false;
       }
@@ -126,7 +126,7 @@ export async function runDiagnostics(target) {
   for (const relative of ESSENTIAL_DIRECTORIES) {
     let ok = false;
     try {
-      ok = (await stat(path.join(target, relative))).isDirectory();
+      ok = (await workspaceStat(target, relative)).isDirectory();
     } catch {
       ok = false;
     }
@@ -151,7 +151,7 @@ export async function runDiagnostics(target) {
 
   const fileResults = [];
   for (const relative of REQUIRED_FILES) {
-    const info = await inspectFile(path.join(target, relative));
+    const info = await inspectFile(target, relative);
     let state = "ok";
 
     if (!info.exists) {
