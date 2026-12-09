@@ -19,6 +19,20 @@ New workspaces include `schema_version: 1`. Existing v0.3.0 workspaces do not ne
 
 ## Validation
 
-`npx buildspec doctor [directory]` checks the eight essential workspace files and validates `.architect/project.yaml` against the bundled schema (JSON Schema Draft 2020-12). Validation is read-only: the CLI never rewrites or "repairs" your configuration, and invalid YAML is reported rather than replaced with defaults.
+`npx buildspec doctor [directory]` diagnoses the workspace. It checks:
 
-Errors name the file, the property path and, for YAML syntax errors, the line and column. For example, `doctor` reports `project.stage: must be one of ...` or `.architect/project.yaml:4:11: ...`. `doctor` exits with status `1` on any missing file or invalid configuration.
+- the eight essential workspace files and their parent directories;
+- that critical files are not empty, and that the workspace `.architect/schemas/project.schema.json` copy is valid JSON (integrity only);
+- `.architect/project.yaml` against the schema bundled with the installed CLI (JSON Schema Draft 2020-12);
+- local references between required artifacts. This scan is conservative: it ignores fenced code blocks, external URLs, anchors and placeholders, and reports missing targets as warnings only.
+
+Every diagnostic includes a severity (`ERROR`, `WARNING` or `INFO`), the affected file or configuration property, what is wrong, why it matters and a suggested fix.
+
+Exit codes:
+
+- `0` — no errors. Warnings and informational messages do not fail the run.
+- non-zero — one or more errors (missing files or directories, empty critical files, an invalid workspace schema copy, or invalid configuration).
+
+`doctor` is read-only. It never rewrites configuration or documentation, and invalid YAML is reported rather than replaced with defaults. A legacy v0.3.0 configuration without `schema_version` remains valid and is reported as `INFO` only; BuildSpec never migrates it automatically.
+
+The schema bundled with the installed CLI is authoritative. The copy at `.architect/schemas/project.schema.json` is checked for JSON integrity but is not used to validate configuration.

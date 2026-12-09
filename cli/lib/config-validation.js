@@ -146,7 +146,20 @@ export async function validateProjectConfigFile(target) {
   }
 
   const result = await validateConfig(parsed.data);
-  return result.valid
-    ? { status: "valid", errors: [] }
-    : { status: "invalid", errors: result.errors };
+  if (!result.valid) {
+    return { status: "invalid", errors: result.errors };
+  }
+
+  const hasSchemaVersion =
+    parsed.data !== null &&
+    typeof parsed.data === "object" &&
+    !Array.isArray(parsed.data) &&
+    "schema_version" in parsed.data;
+
+  return {
+    status: "valid",
+    errors: [],
+    schemaVersion: hasSchemaVersion ? parsed.data.schema_version : DEFAULT_SCHEMA_VERSION,
+    legacy: !hasSchemaVersion
+  };
 }

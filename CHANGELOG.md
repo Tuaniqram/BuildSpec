@@ -2,6 +2,13 @@
 
 ## Unreleased — 0.4.0 (development)
 
+### Doctor diagnostics (PR 2)
+- Upgrade `doctor` into a read-only workspace diagnostic report with severity levels (`ERROR`, `WARNING`, `INFO`), affected file/property, explanation and suggested fix for every diagnostic.
+- Add file-integrity checks for essential directories, missing/empty critical files, and the workspace schema copy's JSON integrity (distinct from configuration validation against the bundled schema).
+- Add a conservative artifact-reference scan that reports missing local targets as warnings, ignoring fenced code blocks, external URLs, anchors and placeholders.
+- Keep exit codes error-based: warnings and legacy informational messages do not fail the run; all eight required-file checks and PR 1 configuration validation are preserved.
+- Report legacy v0.3.0 configurations lacking `schema_version` as `INFO` only, without modifying or migrating them.
+
 ### Configuration validation (PR 1)
 - `doctor` now parses `.architect/project.yaml` and validates it against the project schema (JSON Schema Draft 2020-12), reporting YAML syntax errors with file, line and column information and property-level validation errors.
 - Separate the configuration schema contract version (`schema_version`, default `1`) from the BuildSpec release version (`buildspec_version`, now a semantic-version pattern rather than a fixed `0.3.0` constant).
