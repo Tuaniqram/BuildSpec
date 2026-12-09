@@ -1,43 +1,112 @@
 # Getting Started
 
-## Bring BuildSpec into a project
+## Requirements
 
-### Using the CLI from a local clone
+- Node.js 18 or newer.
+- A project directory where you can add files.
+- A coding agent that can read repository instructions and Markdown files (optional, but recommended).
 
-The npm package is not published yet. Until publication, run the CLI from a clone:
+## 1. Install BuildSpec into a project
+
+From the directory that will contain your project:
 
 ```bash
-git clone https://github.com/Tuaniqram/BuildSpec.git
-cd BuildSpec
-node cli/buildspec.js init ../my-project
-node cli/buildspec.js doctor ../my-project
+npx buildspec@latest init my-project
+cd my-project
+npx buildspec doctor
 ```
 
-The CLI installs agent entry-point files at the project root and framework artifacts under `.architect/`. Start by reviewing:
+If you are already inside the project repository, initialize into the current directory:
 
-- `.architect/project.yaml`
-- `.architect/PROJECT_CONTEXT.md`
-- `.architect/framework/workflows/01-initialize.md`
-- `.architect/integrations/`
+```bash
+npx buildspec@latest init .
+npx buildspec doctor
+```
 
-### Manual setup
+The CLI adds:
 
-1. Copy the repository-root `AGENTS.md` into your application repository.
-2. Copy `CLAUDE.md` if using Claude Code.
-3. Copy `framework/`, `templates/`, `schemas/` and `integrations/` into a project workspace.
-4. Create `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md` from the project templates.
-5. Record the project purpose, stakeholders, known constraints and current stage.
-6. Follow the initialization workflow before requirements discovery.
+- `AGENTS.md` and `CLAUDE.md` at the project root.
+- `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
+- Framework workflows, specialist guidance, templates, schemas and integration notes under `.architect/`.
+
+Existing files are preserved. If a destination file already exists and differs from the incoming file, the CLI reports that it was preserved rather than overwriting it.
+
+## 2. Complete the project context
+
+Edit `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
+
+Record:
+- What problem the project solves and who experiences it.
+- Intended outcomes and how success will be measured.
+- Confirmed scope and explicit non-goals.
+- Known technical, budget, timeline, hosting and privacy constraints.
+- Facts, assumptions and open questions separately.
+- Who owns product, architecture, security/data and deployment decisions.
+
+Do not invent missing requirements. Leave unknowns visible for discovery.
+
+## 3. Start with repository discovery
+
+Ask your coding agent to inspect the existing repository before proposing implementation changes.
+
+A useful first prompt:
+
+```text
+Read AGENTS.md, .architect/project.yaml and
+.architect/PROJECT_CONTEXT.md. Follow
+.architect/framework/workflows/01-initialize.md.
+
+Inspect this repository before recommending changes. Summarize:
+1. Existing architecture and important modules.
+2. Current data stores, APIs and external integrations.
+3. Build, test and deployment workflows.
+4. Confirmed facts, assumptions and open questions.
+5. Risks, constraints and decisions that need my approval.
+
+Do not modify application code yet.
+```
+
+For a greenfield project, ask the agent to clarify the problem, users, outcomes and constraints before proposing a design.
+
+## 4. Follow the lifecycle
+
+Use the workflows in order when appropriate:
+
+1. `01-initialize.md` — establish the project baseline.
+2. `02-requirements.md` — define scope and testable requirements.
+3. `03-architecture.md` — establish boundaries and architecture decisions.
+4. `04-technical-design.md` — design data, APIs, security and infrastructure.
+5. `05-validation.md` — validate consistency, risks and traceability.
+6. `06-implementation-plan.md` — create bounded implementation tasks.
+7. `07-ai-assisted-implementation.md` — implement approved tasks.
+8. `08-audit.md` — compare implementation with approved artifacts.
+
+The project may revisit earlier workflows when evidence changes. Do not treat the sequence as permission to skip approval gates.
+
+## 5. Keep the workspace healthy
+
+Run:
+
+```bash
+npx buildspec doctor
+```
+
+When adopting a newer BuildSpec release:
+
+```bash
+npx buildspec update
+npx buildspec doctor
+```
+
+The update command adds missing files and preserves existing customizations. Review upstream changes manually before replacing project-specific files.
 
 ## Existing repositories
 
-Ask the agent to inspect the existing codebase and documentation first. BuildSpec should be introduced without overwriting project files or assuming that a greenfield architecture is appropriate.
+Initialize BuildSpec in the repository root only after checking for existing `AGENTS.md`, `CLAUDE.md` or `.architect/` files. BuildSpec preserves existing files; compare and merge changes deliberately rather than overwriting local conventions.
 
-## Working with a coding agent
+## Next
 
-1. Ask the agent to read the root `AGENTS.md` (and `CLAUDE.md` where applicable).
-2. Ask it to read `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
-3. Ask it to follow `.architect/framework/workflows/01-initialize.md` when using the CLI workspace.
-4. Resolve material requirements before approving architecture or implementation.
-5. Keep confirmed facts, assumptions and open questions separate.
-6. Require evidence for validation claims and human approval for consequential decisions.
+- [Agent setup](agent-setup.md)
+- [Stack adoption guidance](stack-adoption.md)
+- [Framework architecture](architecture.md)
+- [Workflow reference](workflows.md)

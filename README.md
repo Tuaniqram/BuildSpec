@@ -10,6 +10,27 @@ BuildSpec is an open-source, architecture-first engineering framework for AI-ass
 
 AI coding agents make implementation faster, but generated code is not automatically a coherent, secure or maintainable system. BuildSpec gives developers and coding agents a shared engineering process before and during implementation.
 
+## Quick start
+
+**Requirements:** Node.js 18 or newer.
+
+Create a BuildSpec workspace in a new or existing project:
+
+```bash
+npx buildspec@latest init my-project
+cd my-project
+npx buildspec doctor
+```
+
+Then:
+
+1. Review `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
+2. Ask your coding agent to read the root `AGENTS.md`.
+3. Ask it to follow `.architect/framework/workflows/01-initialize.md`.
+4. Confirm the problem, users, scope and constraints before approving architecture or implementation.
+
+For an existing repository, initialize in the repository root after reviewing the current files. BuildSpec adds missing files and preserves existing project customizations.
+
 ## Lifecycle
 
 1. **Discover** — define users, outcomes, scope, constraints and unknowns.
@@ -25,6 +46,35 @@ AI coding agents make implementation faster, but generated code is not automatic
 
 BuildSpec is model- and vendor-agnostic. It is designed to work with Claude Code, OpenAI Codex, Cursor, GitHub Copilot and other agents that can read repository instructions and Markdown files.
 
+- `AGENTS.md` is the shared agent entry point.
+- `CLAUDE.md` points Claude Code to the canonical instructions.
+- `.architect/` contains project context, workflows, templates, schemas and integration guidance.
+
+See [Agent setup](docs/agent-setup.md) for usage guidance.
+
+## Works across technology stacks
+
+BuildSpec does not prescribe a framework or force a particular architecture. Start with the actual constraints and use the stack-specific examples as adoption guides:
+
+- [FastAPI service](examples/fastapi-service/README.md)
+- [Django application](examples/django-application/README.md)
+- [React frontend](examples/react-frontend/README.md)
+
+For existing repositories, use [Stack adoption guidance](docs/stack-adoption.md).
+
+## CLI commands
+
+```bash
+npx buildspec init [directory]
+npx buildspec doctor [directory]
+npx buildspec update [directory]
+npx buildspec --version
+```
+
+- `init` adds the agent instructions and `.architect/` workspace without overwriting existing files.
+- `doctor` checks for essential workspace files.
+- `update` adds missing framework files while preserving customized files.
+
 ## Repository map
 
 - `AGENTS.md`, `CLAUDE.md` — agent entry-point instructions.
@@ -35,36 +85,8 @@ BuildSpec is model- and vendor-agnostic. It is designed to work with Claude Code
 - `templates/` — reusable project artifacts.
 - `schemas/` — machine-readable configuration schema.
 - `integrations/` — coding-agent adapters.
-- `examples/` — illustrative project material.
+- `examples/` — illustrative stack adoption scenarios.
 - `scripts/`, `tests/` — validation utilities and tests.
-
-## CLI preview (npm publication pending)
-
-BuildSpec 0.2.0 includes a Node.js 18+ CLI with `init`, `doctor` and `update`. The npm package has **not yet been published**, so this command is not available from the npm registry yet:
-
-```bash
-npx @tuaniqram/buildspec init my-project
-```
-
-To try the CLI from a local clone:
-
-```bash
-git clone https://github.com/Tuaniqram/BuildSpec.git
-cd BuildSpec
-node cli/buildspec.js init ../my-project
-node cli/buildspec.js doctor ../my-project
-```
-
-The CLI adds missing files and preserves existing project customizations. Run `node cli/buildspec.js update ../my-project` to add newly available framework files. See [npm publishing instructions](docs/npm-publishing.md) for the release process.
-
-## Quick start
-
-1. Run the CLI `init` command or manually copy the agent instructions and framework artifacts into your application repository.
-2. Review `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
-3. With the CLI workspace, follow `.architect/framework/workflows/01-initialize.md`. With a manual root-level copy, follow `framework/workflows/01-initialize.md`.
-4. Resolve material requirements before approving architecture or implementation.
-
-Start with [Getting Started](docs/getting-started.md), then read the [Framework Philosophy](docs/philosophy.md).
 
 ## Human approval is intentional
 
@@ -83,7 +105,7 @@ Agents may investigate and recommend. They must not silently approve their own c
 
 ## Project status
 
-**Version 0.2.0 — CLI preview.** The CLI is included in the repository, but npm publication is pending. The framework remains an early release; expect iteration on templates, workflows, schemas and integrations. It is engineering guidance, not a substitute for qualified security, legal or domain review.
+**Version 0.3.0 — Developer experience and adoption guides.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It is engineering guidance, not a substitute for qualified security, legal or domain review.
 
 ## Contributing
 

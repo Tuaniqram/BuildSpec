@@ -17,15 +17,22 @@ function help() {
 BuildSpec ${VERSION} — Build with a blueprint.
 
 Usage:
-  npx @tuaniqram/buildspec init [directory]
-  npx @tuaniqram/buildspec doctor [directory]
-  npx @tuaniqram/buildspec update [directory]
-  npx @tuaniqram/buildspec --version
+  npx buildspec init [directory]
+  npx buildspec doctor [directory]
+  npx buildspec update [directory]
+  npx buildspec --version
 
 Commands:
   init      Add BuildSpec instructions, templates and project workspace.
   doctor    Check that the BuildSpec workspace has its essential files.
   update    Add missing framework files without overwriting project edits.
+
+Quick start:
+  npx buildspec init my-project
+  cd my-project
+  npx buildspec doctor
+
+Documentation: https://github.com/Tuaniqram/BuildSpec
 `);
 }
 
@@ -105,7 +112,11 @@ async function init() {
   );
 
   console.log(`\nBuildSpec initialized in ${target}. Added ${added} files.`);
-  console.log("Next: edit .architect/project.yaml and .architect/PROJECT_CONTEXT.md.");
+  console.log("\nNext steps:");
+  console.log("  1. Edit .architect/project.yaml and .architect/PROJECT_CONTEXT.md.");
+  console.log("  2. Run: npx buildspec doctor");
+  console.log("  3. Ask your coding agent to read AGENTS.md and follow .architect/framework/workflows/01-initialize.md.");
+  console.log("\nGuides: https://github.com/Tuaniqram/BuildSpec/tree/main/docs");
 }
 
 async function doctor() {
@@ -128,16 +139,17 @@ async function doctor() {
   }
 
   if (failed) {
-    console.log("\nBuildSpec workspace is incomplete. Run: npx @tuaniqram/buildspec init");
+    console.log("\nBuildSpec workspace is incomplete. Run: npx buildspec init");
     process.exitCode = 1;
   } else {
     console.log("\nBuildSpec workspace looks healthy.");
+    console.log("Next: review .architect/project.yaml and .architect/PROJECT_CONTEXT.md.");
   }
 }
 
 async function update() {
   if (!(await exists(path.join(target, ".architect")))) {
-    console.error("No .architect workspace found. Run: npx @tuaniqram/buildspec init");
+    console.error("No .architect workspace found. Run: npx buildspec init");
     process.exitCode = 1;
     return;
   }
