@@ -8,7 +8,7 @@ You are working in a project that uses the BuildSpec architecture-first engineer
 2. Read `.architect/START_HERE.md` for a concise orientation, when present.
 3. Read the requirements, approved architecture, ADRs and technical contracts relevant to the task.
 4. Inspect the existing code and tests before proposing changes.
-5. Check whether `.architect/traceability/traceability.yaml` exists. If configured, run `npx buildspec trace` and inspect the relevant relationships; use `npx buildspec map` when graph context helps. The manifest is optional, so its absence is not evidence that requirements do not exist.
+5. Check whether an optional traceability manifest is configured. If present, run `npx buildspec trace` and inspect the relevant relationships; use `npx buildspec map` when graph context helps. Its absence is not evidence that requirements do not exist.
 
 ## Understand requirements before implementation
 
