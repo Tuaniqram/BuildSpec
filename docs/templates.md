@@ -22,5 +22,6 @@ Project-level files:
 - `project/PROJECT_CONTEXT.md` — project narrative (generated as `.architect/PROJECT_CONTEXT.md`).
 - `project/START_HERE.md` — beginner orientation (generated as `.architect/START_HERE.md`).
 - `project/WORKSPACE.md` — workspace structure reference.
+- `project/traceability.yaml` — optional manifest starter for explicit requirements, components, decisions, tasks, tests and relationships. Copy it to `.architect/traceability/traceability.yaml` only when adopting traceability.
 
 Templates are guidance, not mandatory deliverables. Keep artifacts concise and update them when approved decisions change.
