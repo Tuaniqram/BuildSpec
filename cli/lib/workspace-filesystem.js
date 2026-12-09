@@ -79,6 +79,12 @@ export async function workspaceWriteFileExclusive(workspaceRoot, relativePath, c
   } catch (error) {
     if (created) {
       try {
+        await handle?.close();
+      } catch {
+        // Continue with best-effort cleanup.
+      }
+      handle = undefined;
+      try {
         await unlink(destination);
       } catch {
         // Best-effort cleanup of a partially written new file.

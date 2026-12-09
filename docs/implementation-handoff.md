@@ -10,9 +10,9 @@ buildspec handoff ./my-project
 buildspec handoff ./my-project --output .architect/implementation/AGENT_BRIEF.md
 ```
 
-The default output is `.architect/implementation/HANDOFF.md`. The destination parent directory must already exist. The command creates a new file exclusively and refuses to overwrite an existing file, including a pre-existing symlink. Choose another `--output` path when you need a fresh generated artifact.
+The default output is `.architect/implementation/HANDOFF.md`. Missing parent directories are created one segment at a time only after canonical containment checks. The command creates a new file exclusively and refuses to overwrite an existing file, including a pre-existing symlink. Choose another `--output` path when you need a fresh generated artifact.
 
-Output paths must be normalized, workspace-relative paths using forward slashes. Absolute paths, parent-directory traversal, dot segments, backslashes, and paths whose parent resolves outside the workspace are rejected.
+Output paths must be normalized, workspace-relative paths using forward slashes. Absolute paths, parent-directory traversal, dot segments, backslashes, and paths whose parent or canonical target resolves outside the workspace are rejected.
 
 ## Included context
 

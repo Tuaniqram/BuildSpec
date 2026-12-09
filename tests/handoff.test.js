@@ -84,7 +84,7 @@ test("handoff rejects invalid project configuration and invalid manifest", async
     await writeAt(target, ".architect/project.yaml", "project: [invalid");
     const badConfig = await generateImplementationHandoff(target);
     assert.equal(badConfig.status, "invalid");
-    await writeAt(target, ".architect/project.yaml", "schema_version: 1\nproject:\n  name: Demo\n  purpose: \"\"\n  stage: discovery\n  status: draft\nstakeholders: []\nconstraints:\n  budget: unknown\n  timeline: unknown\n  hosting: undecided\n  technology: []\n  privacy: []\ndecisions:\n  architecture_style: undecided\ngovernance:\n  require_architecture_approval: true\n  require_destructive_migration_approval: true\n  require_security_boundary_approval: true\n");
+    await writeAt(target, ".architect/project.yaml", "schema_version: 1\nbuildspec_version: \"0.4.0\"\nproject:\n  name: Demo\n  purpose: \"\"\n  stage: discovery\n  status: draft\nstakeholders: []\nconstraints:\n  budget: unknown\n  timeline: unknown\n  hosting: undecided\n  technology: []\n  privacy: []\ndecisions:\n  architecture_style: undecided\ngovernance:\n  require_architecture_approval: true\n  require_destructive_migration_approval: true\n  require_security_boundary_approval: true\n");
     await writeAt(target, TRACEABILITY_MANIFEST_PATH, "schema_version: 1\nartifacts: {}\nrelationships: []\n");
     const badManifest = await generateImplementationHandoff(target);
     assert.equal(badManifest.status, "invalid");
