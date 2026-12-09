@@ -18,7 +18,7 @@ async function createWorkspace() {
   return target;
 }
 
-async function writeWorkspaceFile(target, relative, content = "# Artifact\\n") {
+async function writeWorkspaceFile(target, relative, content = "# Artifact\n") {
   const absolute = path.join(target, relative);
   await mkdir(path.dirname(absolute), { recursive: true });
   await writeFile(absolute, content, "utf8");
@@ -103,7 +103,12 @@ test("cycles terminate and each artifact is returned once", () => {
   const result = buildImpactAnalysis(manifest, "COMP-001");
   assert.deepEqual(result.related_artifacts.map((item) => item.id), ["REQ-001", "REQ-002", "COMP-002"]);
   assert.equal(new Set(result.related_artifacts.map((item) => item.id)).size, 3);
-  assert.equal(result.related_artifacts.find((item) => item.id === "COMP-002").distance, 2);
+  const secondComponent = result.related_artifacts.find((item) => item.id === "COMP-002");
+  assert.equal(secondComponent.distance, 2);
+  assert.deepEqual(secondComponent.path, [
+    { from: "REQ-001", to: "COMP-001", type: "satisfied_by", traversal_direction: "reverse" },
+    { from: "REQ-001", to: "COMP-002", type: "satisfied_by", traversal_direction: "forward" }
+  ]);
 });
 
 test("isolated artifacts return a successful empty impact report", () => {
