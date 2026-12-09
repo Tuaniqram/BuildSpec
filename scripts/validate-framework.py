@@ -27,6 +27,8 @@ REQUIRED = [
     "examples/react-frontend/README.md",
 ]
 
+SUPPORTED_SCHEMA_VERSIONS = [1]
+
 def main() -> int:
     missing = [item for item in REQUIRED if not (ROOT / item).is_file()]
     if missing:
@@ -50,14 +52,44 @@ def main() -> int:
     if not version or version_file != version:
         print(f"Version mismatch: package.json={version!r}, VERSION={version_file!r}")
         return 1
-    if not re.search(r'^buildspec_version:\s*["\']?' + re.escape(version) + r'["\']?\s*$', project_yaml, re.M):
-        print(f"Starter project.yaml does not declare BuildSpec {version}.")
+
+    schema_props = schema.get("properties", {})
+    schema_version_prop = schema_props.get("schema_version", {})
+    if (
+        schema_version_prop.get("type") != "integer"
+        or schema_version_prop.get("enum") != SUPPORTED_SCHEMA_VERSIONS
+    ):
+        print(
+            "Project schema must declare an integer schema_version supporting: "
+            + ", ".join(str(item) for item in SUPPORTED_SCHEMA_VERSIONS)
+        )
         return 1
+
+    buildspec_version_prop = schema_props.get("buildspec_version", {})
+    if "const" in buildspec_version_prop or not buildspec_version_prop.get("pattern"):
+        print(
+            "Project schema buildspec_version must use a version pattern, not a fixed const, "
+            "so release and schema versions stay independent."
+        )
+        return 1
+
+    template_schema_version = re.search(r'^schema_version:\s*(\d+)\s*$', project_yaml, re.M)
+    if not template_schema_version:
+        print("Starter project.yaml must declare schema_version.")
+        return 1
+    if int(template_schema_version.group(1)) not in SUPPORTED_SCHEMA_VERSIONS:
+        print("Starter project.yaml declares an unsupported schema_version.")
+        return 1
+    if not re.search(
+        r'^buildspec_version:\s*["\']?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?["\']?\s*$',
+        project_yaml,
+        re.M,
+    ):
+        print("Starter project.yaml must declare a valid buildspec_version.")
+        return 1
+
     if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
         print("Project schema must declare JSON Schema draft 2020-12.")
-        return 1
-    if schema.get("properties", {}).get("buildspec_version", {}).get("const") != version:
-        print("Project schema buildspec_version must match package.json.")
         return 1
     package_files = set(package.get("files", []))
     for required_entry in ("cli/", "framework/", "templates/", "schemas/", "integrations/", "docs/", "examples/"):

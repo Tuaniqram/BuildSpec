@@ -91,6 +91,8 @@ Run:
 npx buildspec doctor
 ```
 
+`doctor` checks for essential workspace files and validates `.architect/project.yaml` against the project schema. It reports YAML syntax errors with line and column information and property-level validation errors, and exits with a non-zero status when anything is missing or invalid. Validation never modifies your configuration.
+
 When adopting a newer BuildSpec release:
 
 ```bash

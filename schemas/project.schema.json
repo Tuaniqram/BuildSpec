@@ -9,9 +9,15 @@
     "governance"
   ],
   "properties": {
+    "schema_version": {
+      "type": "integer",
+      "enum": [1],
+      "description": "Configuration schema contract version. Defaults to 1 when omitted for legacy v0.3.0 workspaces."
+    },
     "buildspec_version": {
       "type": "string",
-      "const": "0.3.0"
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$",
+      "description": "Identity of the BuildSpec release that created the workspace. Informational; not tied to the schema contract version."
     },
     "project": {
       "type": "object",

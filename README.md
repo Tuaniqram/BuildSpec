@@ -72,7 +72,7 @@ npx buildspec --version
 ```
 
 - `init` adds the agent instructions and `.architect/` workspace without overwriting existing files.
-- `doctor` checks for essential workspace files.
+- `doctor` checks for essential workspace files and validates `.architect/project.yaml` against the project schema.
 - `update` adds missing framework files while preserving customized files.
 
 ## Repository map
