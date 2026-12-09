@@ -41,17 +41,26 @@ jobs:
           cli="$tmp/consumer/node_modules/.bin/buildspec"
           "$cli" --version | grep -Fx "$version"
           "$cli" --help | grep -F "npx buildspec init"
+          "$cli" --help | grep -F "npx buildspec trace"
+          "$cli" --help | grep -F "npx buildspec map"
+          "$cli" --help | grep -F "npx buildspec handoff"
           "$cli" init "$tmp/project"
           "$cli" doctor "$tmp/project"
-          "$cli" status "$tmp/project" --format json
+          "$cli" status "$tmp/project"
           "$cli" trace "$tmp/project"
-          "$cli" map "$tmp/project" --format json
+          "$cli" map "$tmp/project"
           "$cli" handoff "$tmp/project"
           test -f "$tmp/project/.architect/implementation/HANDOFF.md"
-          test -f "$tmp/consumer/node_modules/buildspec/docs/getting-started.md"
+          if "$cli" handoff "$tmp/project"; then
+            echo "expected handoff generation to refuse an existing output" >&2
+            exit 1
+          fi
+          test -f "$tmp/consumer/node_modules/buildspec/schemas/traceability.schema.json"
+          test -f "$tmp/consumer/node_modules/buildspec/templates/project/traceability.yaml"
           test -f "$tmp/consumer/node_modules/buildspec/docs/traceability.md"
           test -f "$tmp/consumer/node_modules/buildspec/docs/architecture-map.md"
           test -f "$tmp/consumer/node_modules/buildspec/docs/implementation-handoff.md"
+          test -f "$tmp/consumer/node_modules/buildspec/docs/getting-started.md"
           test -f "$tmp/consumer/node_modules/buildspec/integrations/codex/README.md"
           test -f "$tmp/consumer/node_modules/buildspec/examples/fastapi-service/README.md"
           test -f "$tmp/consumer/node_modules/buildspec/examples/django-application/README.md"
