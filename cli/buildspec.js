@@ -87,7 +87,8 @@ async function init() {
     ["CLAUDE.md", path.join(PACKAGE_ROOT, "CLAUDE.md")],
     [".architect/framework", path.join(PACKAGE_ROOT, "framework")],
     [".architect/templates", path.join(PACKAGE_ROOT, "templates")],
-    [".architect/schemas", path.join(PACKAGE_ROOT, "schemas")]
+    [".architect/schemas", path.join(PACKAGE_ROOT, "schemas")],
+    [".architect/PROJECT_CONTEXT.md", path.join(PACKAGE_ROOT, "templates", "project", "PROJECT_CONTEXT.md")]
   ];
 
   let added = 0;
@@ -103,13 +104,14 @@ async function init() {
   );
 
   console.log(`\nBuildSpec initialized in ${target}. Added ${added} files.`);
-  console.log("Next: edit .architect/project.yaml and create .architect/PROJECT_CONTEXT.md.");
+  console.log("Next: edit .architect/project.yaml and .architect/PROJECT_CONTEXT.md.");
 }
 
 async function doctor() {
   const required = [
     "AGENTS.md",
     ".architect/project.yaml",
+    ".architect/PROJECT_CONTEXT.md",
     ".architect/framework/core/orchestrator.md",
     ".architect/framework/core/approval-policy.md",
     ".architect/templates/project/WORKSPACE.md",
