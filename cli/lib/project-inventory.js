@@ -39,12 +39,18 @@ function readAdrMetadata(content) {
   return { ...metadata, title };
 }
 
-async function collectDecisions(target) {
+async function collectDecisions(target, diagnostics) {
   const directory = ".architect/decisions";
   let entries;
   try {
     entries = await workspaceReaddir(target, directory, { withFileTypes: true });
-  } catch {
+  } catch (error) {
+    if (error.code === "EWORKSPACEBOUNDARY") diagnostics.push({
+      severity: "ERROR", scope: "filesystem", category: null, target: directory,
+      problem: "Decision directory resolves outside the workspace and was not scanned.",
+      why: "BuildSpec limits workspace inspection to paths contained by the project root.",
+      fix: "Replace the external symbolic link with a directory inside the workspace."
+    });
     return [];
   }
 
@@ -107,7 +113,7 @@ export async function collectProjectInventory(target) {
     artifacts.push({ path: artifact.path, category: artifact.category, required: artifact.required, state });
   }
 
-  const decisions = await collectDecisions(absoluteTarget);
+  const decisions = await collectDecisions(absoluteTarget, artifactDiagnostics);
   const diagnosticsResult = await runDiagnostics(absoluteTarget);
   const config = configResult.status === "valid" ? configResult.data : null;
 
