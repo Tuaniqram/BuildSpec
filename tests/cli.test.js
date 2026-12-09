@@ -30,7 +30,8 @@ test("init creates a complete workspace and doctor accepts it", async () => {
       ".architect/framework/core/orchestrator.md",
       ".architect/framework/core/approval-policy.md",
       ".architect/templates/project/WORKSPACE.md",
-      ".architect/schemas/project.schema.json"
+      ".architect/schemas/project.schema.json",
+      ".architect/integrations/generic/README.md"
     ];
     for (const relative of required) {
       await access(path.join(target, relative));
@@ -72,12 +73,18 @@ test("update adds missing files without overwriting custom files", async () => {
     const customPath = path.join(target, ".architect/framework/core/orchestrator.md");
     await writeFile(customPath, customText);
     await rm(path.join(target, ".architect/templates/project/WORKSPACE.md"));
+    await rm(path.join(target, ".architect/integrations/generic/README.md"));
+    await rm(path.join(target, ".architect/PROJECT_CONTEXT.md"));
+    await rm(path.join(target, ".architect/project.yaml"));
     await rm(path.join(target, "CLAUDE.md"));
 
     execFileSync(process.execPath, [CLI, "update", target]);
 
     assert.equal(await readFile(customPath, "utf8"), customText);
     await access(path.join(target, ".architect/templates/project/WORKSPACE.md"));
+    await access(path.join(target, ".architect/integrations/generic/README.md"));
+    await access(path.join(target, ".architect/PROJECT_CONTEXT.md"));
+    await access(path.join(target, ".architect/project.yaml"));
     await access(path.join(target, "CLAUDE.md"));
   } finally {
     await rm(target, { recursive: true, force: true });
