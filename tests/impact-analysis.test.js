@@ -1,6 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildImpactAnalysis } from "../cli/lib/impact-analysis.js";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { stringify } from "yaml";
+import { TRACEABILITY_MANIFEST_PATH } from "../cli/lib/traceability-loader.js";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CLI = path.join(ROOT, "cli", "buildspec.js");
+
+async function createWorkspace() {
+  const target = await mkdtemp(path.join(os.tmpdir(), "buildspec-impact-"));
+  execFileSync(process.execPath, [CLI, "init", target]);
+  return target;
+}
+
+async function writeWorkspaceFile(target, relative, content = "# Artifact\\n") {
+  const absolute = path.join(target, relative);
+  await mkdir(path.dirname(absolute), { recursive: true });
+  await writeFile(absolute, content, "utf8");
+}
+
 
 function emptyManifest() {
   return {
@@ -49,9 +72,11 @@ test("impact analysis returns all reachable artifacts and shortest relationship 
 
 test("impact analysis traverses branches and returns one deterministic shortest path", () => {
   const manifest = completeManifest();
+  manifest.artifacts.requirements.push({ id: "REQ-003", title: "Shared service boundary", source: "requirements.md" });
   manifest.artifacts.components.push({ id: "COMP-003", title: "Shared adapter", source: "architecture.md" });
   manifest.relationships.push(
-    { from: "COMP-001", to: "COMP-003", type: "implemented_by" }
+    { from: "REQ-003", to: "COMP-001", type: "satisfied_by" },
+    { from: "REQ-003", to: "COMP-003", type: "satisfied_by" }
   );
   const first = buildImpactAnalysis(manifest, "COMP-001");
   const second = buildImpactAnalysis(manifest, "COMP-001");
@@ -112,4 +137,60 @@ test("artifact ordering is deterministic by distance and identifier", () => {
   );
   const result = buildImpactAnalysis(manifest, "COMP-001");
   assert.deepEqual(result.related_artifacts.map((item) => item.id), ["REQ-001", "REQ-002"]);
+});
+
+test("impact CLI emits valid JSON for a configured workspace", async () => {
+  const target = await createWorkspace();
+  try {
+    await writeWorkspaceFile(target, ".architect/requirements/PRD.md");
+    await writeWorkspaceFile(target, ".architect/architecture/ARCHITECTURE.md");
+    const manifest = emptyManifest();
+    manifest.artifacts.requirements.push({ id: "REQ-001", title: "Authentication", source: ".architect/requirements/PRD.md" });
+    manifest.artifacts.components.push({ id: "COMP-001", title: "Auth service", source: ".architect/architecture/ARCHITECTURE.md" });
+    manifest.relationships.push({ from: "REQ-001", to: "COMP-001", type: "satisfied_by" });
+    await writeWorkspaceFile(target, TRACEABILITY_MANIFEST_PATH, stringify(manifest));
+
+    const result = spawnSync(process.execPath, [CLI, "impact", "COMP-001", target, "--format", "json"], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.report_type, "impact");
+    assert.equal(report.target.id, "COMP-001");
+    assert.equal(report.related_artifacts[0].id, "REQ-001");
+    assert.equal(report.related_artifacts[0].path[0].traversal_direction, "reverse");
+  } finally {
+    await rm(target, { recursive: true, force: true });
+  }
+});
+
+test("impact CLI reports a missing manifest as parseable JSON and exits non-zero", async () => {
+  const target = await createWorkspace();
+  try {
+    const result = spawnSync(process.execPath, [CLI, "impact", "REQ-001", target, "--format", "json"], { encoding: "utf8" });
+    assert.equal(result.status, 1);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.manifest_status, "missing");
+    assert.match(report.error, /requires the optional traceability manifest/);
+  } finally {
+    await rm(target, { recursive: true, force: true });
+  }
+});
+
+test("impact CLI rejects unknown IDs and invalid options", async () => {
+  const target = await createWorkspace();
+  try {
+    await writeWorkspaceFile(target, ".architect/requirements/PRD.md");
+    const manifest = emptyManifest();
+    manifest.artifacts.requirements.push({ id: "REQ-001", title: "Authentication", source: ".architect/requirements/PRD.md" });
+    await writeWorkspaceFile(target, TRACEABILITY_MANIFEST_PATH, stringify(manifest));
+
+    const unknown = spawnSync(process.execPath, [CLI, "impact", "REQ-404", target, "--format", "json"], { encoding: "utf8" });
+    assert.equal(unknown.status, 1);
+    assert.equal(JSON.parse(unknown.stdout).diagnostics.at(-1).code, "IMPACT_UNKNOWN_TARGET");
+
+    const invalidOption = spawnSync(process.execPath, [CLI, "impact", "REQ-001", target, "--bad"], { encoding: "utf8" });
+    assert.equal(invalidOption.status, 1);
+    assert.match(invalidOption.stderr, /Unknown impact option/);
+  } finally {
+    await rm(target, { recursive: true, force: true });
+  }
 });
