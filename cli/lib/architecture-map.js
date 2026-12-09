@@ -1,5 +1,7 @@
 import { analyzeTraceability } from "./traceability-engine.js";
 
+const compareText = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
+
 /**
  * Return weakly connected components for a directed graph. Traversal is
  * iterative and visited-set guarded, so cycles cannot recurse indefinitely.
@@ -14,7 +16,7 @@ export function findConnectedComponents(nodes, edges) {
 
   const visited = new Set();
   const components = [];
-  const orderedIds = [...adjacency.keys()].sort((a, b) => a.localeCompare(b));
+  const orderedIds = [...adjacency.keys()].sort(compareText);
 
   for (const start of orderedIds) {
     if (visited.has(start)) continue;
@@ -25,7 +27,7 @@ export function findConnectedComponents(nodes, edges) {
     while (stack.length > 0) {
       const current = stack.pop();
       members.push(current);
-      const neighbors = [...adjacency.get(current)].sort((a, b) => b.localeCompare(a));
+      const neighbors = [...adjacency.get(current)].sort((a, b) => compareText(b, a));
       for (const neighbor of neighbors) {
         if (!visited.has(neighbor)) {
           visited.add(neighbor);
@@ -49,11 +51,11 @@ export function buildArchitectureMap(manifest) {
   const analysis = analyzeTraceability(manifest);
   const nodes = analysis.artifacts
     .map(({ id, category, title, source, anchor }) => ({ id, category, title, source, anchor: anchor ?? null }))
-    .sort((a, b) => a.id.localeCompare(b.id) || a.category.localeCompare(b.category));
+    .sort((a, b) => compareText(a.id, b.id) || compareText(a.category, b.category));
 
   const edges = analysis.relationships
     .map((relationship) => ({ ...relationship }))
-    .sort((a, b) => a.from.localeCompare(b.from) || a.type.localeCompare(b.type) || a.to.localeCompare(b.to));
+    .sort((a, b) => compareText(a.from, b.from) || compareText(a.type, b.type) || compareText(a.to, b.to));
 
   const connectedComponents = findConnectedComponents(nodes, edges).map((ids, index) => ({
     id: `GROUP-${String(index + 1).padStart(3, "0")}`,
