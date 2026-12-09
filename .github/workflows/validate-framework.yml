@@ -39,3 +39,5 @@ jobs:
           "$cli" --version | grep -Fx "0.2.0"
           "$cli" init "$tmp/project"
           "$cli" doctor "$tmp/project"
+          test -f "$tmp/consumer/node_modules/@tuaniqram/buildspec/docs/getting-started.md"
+          test -f "$tmp/consumer/node_modules/@tuaniqram/buildspec/integrations/codex/README.md"
