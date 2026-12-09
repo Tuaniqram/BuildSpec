@@ -15,7 +15,7 @@ async function makeTempProject() {
 
 test("version command reports package version", () => {
   const output = execFileSync(process.execPath, [CLI, "--version"], { encoding: "utf8" }).trim();
-  assert.equal(output, "0.3.0");
+  assert.equal(output, "0.4.0");
 });
 
 test("help uses the public unscoped npm package name", () => {
@@ -47,7 +47,7 @@ test("init creates a complete workspace, prints next steps, and doctor accepts i
     assert.match(initOutput, /npx buildspec doctor/);
 
     const config = await readFile(path.join(target, ".architect/project.yaml"), "utf8");
-    assert.match(config, /buildspec_version:\s*"0\.3\.0"/);
+    assert.match(config, /buildspec_version:\s*"0\.4\.0"/);
 
     const result = spawnSync(process.execPath, [CLI, "doctor", target], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stdout + result.stderr);

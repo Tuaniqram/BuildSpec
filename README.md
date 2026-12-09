@@ -106,7 +106,7 @@ Agents may investigate and recommend. They must not silently approve their own c
 
 ## Project status
 
-**v0.4.0 development — Onboarding and agent instructions.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. The latest stable published release is 0.3.0. It is engineering guidance, not a substitute for qualified security, legal or domain review.
+**Version 0.4.0 — Configuration validation, diagnostics, onboarding and architecture validation.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
 
 ## Contributing
 
