@@ -1,26 +1,44 @@
 # BuildSpec — Agent Instructions
 
-You are working in a project that uses the BuildSpec software engineering framework.
+You are working in a project that uses the BuildSpec architecture-first engineering framework. This file is the canonical agent instruction set for the repository. Other agent files (`CLAUDE.md`, `.architect/integrations/*`) should point here instead of duplicating these rules.
 
-## First actions
-1. Read `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md` when present.
-2. Read artifacts relevant to the task and approved ADRs.
-3. Identify missing, conflicting or stale context before implementation.
+## Read before you change
 
-## Engineering rules
+1. Read `.architect/project.yaml` and `.architect/PROJECT_CONTEXT.md`.
+2. Read `.architect/START_HERE.md` for a concise orientation, when present.
+3. Read the requirements, approved architecture, ADRs and technical contracts relevant to the task.
+4. Inspect the existing code and tests before proposing changes.
+
+## Understand requirements before implementation
+
+- Understand the objective, acceptance criteria and affected modules before editing.
 - Do not implement while essential requirements are materially ambiguous.
 - Separate confirmed facts, assumptions, recommendations and open questions.
-- Prefer the simplest architecture that satisfies documented requirements.
-- Follow approved module boundaries, database relationships and API contracts.
-- Do not invent business rules or silently alter approved decisions.
-- Explain the purpose and trade-offs of new dependencies.
-- Obtain approval before destructive migrations or consequential architecture changes.
-- Keep documentation synchronized with approved changes.
-- Add tests for changed behaviour and security boundaries.
-- Never claim validation passed unless it was run and observed.
+- Do not invent requirements, business rules or data relationships.
+- Do not silently resolve consequential ambiguities; stop and ask the decision owner.
 
-## Task execution
-State the objective, inspect relevant code, identify affected modules, implement the smallest coherent change, run relevant checks, and report changed files, evidence, deviations and unresolved risks.
+## Respect approved design
+
+- Follow approved module boundaries, database relationships, API contracts and security boundaries.
+- Do not silently alter approved architecture, data ownership, authentication boundaries or external dependencies.
+- Explain the purpose and trade-offs of any new dependency.
+- Obtain human approval before consequential architecture changes, destructive migrations or the decisions listed in `.architect/framework/core/approval-policy.md`.
+
+## Implement and verify
+
+- Implement the smallest coherent change within the approved scope.
+- Validate the implementation against the approved requirements and acceptance criteria.
+- Add or update tests for changed behaviour, edge cases and security boundaries.
+- Run the relevant tests and checks, and report the exact commands and observed results.
+- Never claim tests or validation passed unless they were actually run and observed.
+- Report changed files, evidence, deviations and unresolved risks.
+
+## Preserve user work
+
+- Do not overwrite user customizations or unapproved local changes.
+- Prefer additive, reviewable edits. If a file was customized, preserve it and explain the conflict.
+- Keep documentation synchronized with approved changes.
 
 ## Escalation
+
 Stop when requirements conflict, data ownership or trust boundaries change, a destructive migration is needed, or approved architecture cannot support the task without material change.
