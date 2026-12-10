@@ -129,7 +129,7 @@ Agents may investigate and recommend. They must not silently approve their own c
 
 ## Project status
 
-**Version 0.6.1 — corrects unknown-target impact reporting and hardens the release pipeline; v0.6.0 added deterministic change impact analysis.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
+**Version 0.6.2 — first release published via npm Trusted Publishing (OIDC) with provenance; includes the 0.6.1 impact fix and release hardening; v0.6.0 added deterministic change impact analysis.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
 
 ## Contributing
 

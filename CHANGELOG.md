@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 — Trusted publishing release
+
+- First release published through npm Trusted Publishing (OIDC) with provenance after validating the publisher connection.
+- Includes all 0.6.1 changes. No runtime or CLI behavior changes.
+
 ## 0.6.1 — Correct unknown-target impact status
 
 - Fix `buildspec impact`: an unknown artifact ID now reports `status: "unknown_target"` with `manifest_status: "valid"` instead of falsely labelling the manifest invalid. Text output prints `Target: not found`; JSON adds an explicit `status` field (`ok`, `isolated`, `unknown_target`, `manifest_missing`, `manifest_invalid`) while exit codes are unchanged.

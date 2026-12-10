@@ -26,8 +26,8 @@ Releases publish through `.github/workflows/release.yml` when a `v*` tag is push
 1. Ensure CI is green on `main` and the working tree is clean.
 2. Create and push an annotated tag matching the release version:
    ```bash
-   git tag -a v0.6.1 -m "v0.6.1"
-   git push origin v0.6.1
+   git tag -a v0.6.2 -m "v0.6.2"
+   git push origin v0.6.2
    ```
 3. The workflow publishes the package with a provenance attestation.
 

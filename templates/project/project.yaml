@@ -1,5 +1,5 @@
 schema_version: 1
-buildspec_version: "0.6.1"
+buildspec_version: "0.6.2"
 project:
   name: "your-project"
   purpose: ""
