@@ -26,12 +26,12 @@ Releases publish through `.github/workflows/release.yml` when a `v*` tag is push
 1. Ensure CI is green on `main` and the working tree is clean.
 2. Create and push an annotated tag matching the release version:
    ```bash
-   git tag -a v0.6.1 -m "v0.6.1"
-   git push origin v0.6.1
+   git tag -a v0.6.2 -m "v0.6.2"
+   git push origin v0.6.2
    ```
 3. The workflow publishes the package with a provenance attestation.
 
-Configuration: add an `NPM_TOKEN` repository secret (an npm automation token allowed to publish `buildspec`), or configure npm trusted publishing for this repository and remove the token. Never commit tokens.
+Configuration: this repository uses npm Trusted Publishing (OIDC) for `release.yml`; no `NPM_TOKEN` secret is required. The workflow upgrades npm to a version that supports trusted publishing. Never commit tokens.
 
 `prepublishOnly` runs `npm run verify`, so even a manual publish re-runs the full local gate.
 
