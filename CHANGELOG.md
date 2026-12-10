@@ -4,6 +4,7 @@
 
 - Fix `buildspec impact`: an unknown artifact ID now reports `status: "unknown_target"` with `manifest_status: "valid"` instead of falsely labelling the manifest invalid. Text output prints `Target: not found`; JSON adds an explicit `status` field (`ok`, `isolated`, `unknown_target`, `manifest_missing`, `manifest_invalid`) while exit codes are unchanged.
 - Harden release: `prepublishOnly` and `npm run verify` run Node tests, Python tests, framework validation and `npm pack --dry-run`; add a tag-triggered provenance publish workflow and Dependabot; pin runtime dependencies.
+- Publish releases through npm Trusted Publishing (OIDC) with provenance; upgrade npm in the release workflow (required for trusted publishing) and remove long-lived token authentication.
 - Revalidate framework structure: the validator now requires the impact modules, docs and tests.
 
 ## 0.6.0 — Change impact analysis

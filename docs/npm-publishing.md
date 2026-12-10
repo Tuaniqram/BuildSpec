@@ -31,7 +31,7 @@ Releases publish through `.github/workflows/release.yml` when a `v*` tag is push
    ```
 3. The workflow publishes the package with a provenance attestation.
 
-Configuration: add an `NPM_TOKEN` repository secret (an npm automation token allowed to publish `buildspec`), or configure npm trusted publishing for this repository and remove the token. Never commit tokens.
+Configuration: this repository uses npm Trusted Publishing (OIDC) for `release.yml`; no `NPM_TOKEN` secret is required. The workflow upgrades npm to a version that supports trusted publishing. Never commit tokens.
 
 `prepublishOnly` runs `npm run verify`, so even a manual publish re-runs the full local gate.
 
