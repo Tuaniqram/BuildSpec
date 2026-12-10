@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 18 or newer.
+- Node.js 22 or newer.
 - A project directory where you can add files.
 - A coding agent that can read repository instructions and Markdown files (optional, but recommended).
 
@@ -103,7 +103,9 @@ npx buildspec update
 npx buildspec doctor
 ```
 
-The update command adds missing files and preserves existing customizations. Review upstream changes manually before replacing project-specific files.
+The update command adds missing files, refreshes framework files you never edited and preserves your customizations. Review upstream changes manually before replacing files you edited.
+
+Only files under `.architect/framework/`, `templates/`, `schemas/` and `integrations/` are ever refreshed. `init` and `update` record what they installed in `.architect/.buildspec-installed.json`; commit that file. Workspaces created before 0.9.0 have no record, so their first `update` replaces nothing: files that already match are recorded, and files that differ beyond line endings stay as they are. To take a new version of such a file, delete it and run `update` again.
 
 ## Project intelligence commands (BuildSpec 0.5)
 
@@ -119,7 +121,7 @@ npx buildspec handoff
 - `status` inventories known workspace artifacts and declared ADR metadata.
 - `trace` validates the optional traceability manifest and reports requirement and verification coverage. Use `--strict` to fail when required links are incomplete.
 - `map` prints a deterministic architecture/traceability graph.
-- `handoff` creates `.architect/implementation/HANDOFF.md` for a coding agent and refuses to overwrite an existing file.
+- `handoff` creates `.architect/implementation/HANDOFF.md` for a coding agent and replaces an existing generated handoff only with `--force`.
 
 The manifest is optional. These commands never infer approvals, implementation progress, semantic requirement satisfaction, or test execution. See [Traceability](traceability.md), [Architecture map](architecture-map.md), [Implementation handoff](implementation-handoff.md), and [Project status](project-status.md).
 

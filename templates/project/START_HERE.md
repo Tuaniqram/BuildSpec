@@ -57,7 +57,7 @@ The manifest is optional. Do not create artificial records just to make coverage
 
 ## Agent handoff
 
-Run `npx buildspec handoff` to create `.architect/implementation/HANDOFF.md`. The command preserves existing handoff files and requires a different `--output` path when one already exists. Review the generated source references and approval distinctions before giving it to an agent.
+Run `npx buildspec handoff` to create `.architect/implementation/HANDOFF.md`. The command preserves an existing handoff unless you pass `--force` to regenerate it. Review the generated source references and approval distinctions before giving it to an agent.
 
 ## Use a coding agent
 

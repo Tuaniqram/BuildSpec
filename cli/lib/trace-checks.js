@@ -1,5 +1,5 @@
 import path from "node:path";
-import { parseDecisionMetadata } from "./handoff-generator.js";
+import { parseDecisionMetadata } from "./adr-metadata.js";
 import { stripFencedCodeBlocks } from "./markdown-references.js";
 import { SEVERITY } from "./severity.js";
 import { workspaceReadFile } from "./workspace-filesystem.js";

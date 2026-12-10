@@ -1,3 +1,4 @@
+import { parseDecisionMetadata } from "./adr-metadata.js";
 import { workspaceReadFile, workspaceReaddir, workspaceStat } from "./workspace-filesystem.js";
 import path from "node:path";
 import { validateProjectConfigFile } from "./config-validation.js";
@@ -27,16 +28,8 @@ function normalize(value) {
 }
 
 function readAdrMetadata(content) {
-  const metadata = {};
-  for (const line of content.split(/\r?\n/)) {
-    const match = line.match(/^\s*-\s*([A-Za-z][A-Za-z /-]*?)\s*:\s*(.*)$/);
-    if (match) {
-      const key = match[1].trim().toLowerCase().replace(/\s+/g, " ");
-      if (!(key in metadata)) metadata[key] = match[2].trim();
-    }
-  }
   const title = content.match(/^#\s+(.+)$/m)?.[1]?.trim() || null;
-  return { ...metadata, title };
+  return { ...parseDecisionMetadata(content), title };
 }
 
 async function collectDecisions(target, diagnostics) {

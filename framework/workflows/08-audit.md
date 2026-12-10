@@ -30,3 +30,8 @@ A human owner accepts exceptions and approves changes to the intended architectu
 
 ## Completion criteria
 The project owner has a clear, evidence-backed view of conformance, deviations, risks and next actions.
+
+## BuildSpec checks
+Run `npx buildspec doctor`, `npx buildspec status` and, with a traceability manifest, `npx buildspec trace --strict` and `npx buildspec map`.
+
+These checks confirm structure only. They do not replace the approval gate.

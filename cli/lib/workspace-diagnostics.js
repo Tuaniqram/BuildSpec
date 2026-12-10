@@ -212,6 +212,18 @@ export async function runDiagnostics(target) {
     detail: `${fileResults.filter((entry) => entry.state === "ok").length}/${REQUIRED_FILES.length}`
   });
 
+  const agents = fileResults.find((entry) => entry.relative === "AGENTS.md");
+  if (agents.state === "ok" && !agents.content.includes(".architect")) {
+    diagnostics.push({
+      severity: SEVERITY.WARNING,
+      scope: "file",
+      target: "AGENTS.md",
+      problem: "AGENTS.md never points to the `.architect/` workspace.",
+      why: "Agents that read this file will not learn about the project context or the approval rules.",
+      fix: "Add a section telling agents to read `.architect/project.yaml`, `.architect/PROJECT_CONTEXT.md` and `.architect/framework/core/approval-policy.md` before changing code."
+    });
+  }
+
   let schemaOk = true;
   let schemaChecked = false;
   const schemaRelative = ".architect/schemas/project.schema.json";

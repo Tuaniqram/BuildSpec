@@ -29,3 +29,8 @@ A human owner accepts residual risks and approves unresolved trade-offs. A valid
 
 ## Completion criteria
 No unresolved critical contradiction or unapproved high-impact decision remains hidden from the project owner.
+
+## BuildSpec checks
+Run `npx buildspec doctor`. If the project uses a traceability manifest (`.architect/traceability/traceability.yaml`), run `npx buildspec trace` and review every diagnostic.
+
+These checks confirm structure only. They do not replace the approval gate.

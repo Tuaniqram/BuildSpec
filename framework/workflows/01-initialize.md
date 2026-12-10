@@ -28,3 +28,8 @@ Ask the project owner to confirm the problem statement, intended users, scope bo
 
 ## Completion criteria
 A new contributor can explain what the project is for, who it serves, what is known, what remains unknown and who can approve consequential decisions.
+
+## BuildSpec checks
+Run `npx buildspec doctor` to validate the workspace and `npx buildspec status` to see which artifacts exist.
+
+These checks confirm structure only. They do not replace the approval gate.

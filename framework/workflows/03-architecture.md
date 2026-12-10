@@ -29,3 +29,8 @@ Human approval is required for architecture style, major boundaries, data owners
 
 ## Completion criteria
 The architecture is consistent with approved requirements, explains key trade-offs and gives implementation teams unambiguous boundaries.
+
+## BuildSpec checks
+Run `npx buildspec doctor` to find missing architecture artifacts and decisions awaiting approval.
+
+These checks confirm structure only. They do not replace the approval gate.

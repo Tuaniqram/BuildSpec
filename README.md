@@ -12,7 +12,7 @@ AI coding agents make implementation faster, but generated code is not automatic
 
 ## Quick start
 
-**Requirements:** Node.js 18 or newer.
+**Requirements:** Node.js 22 or newer.
 
 Create a BuildSpec workspace in a new or existing project:
 
@@ -70,7 +70,7 @@ BuildSpec 0.5.0 introduced deterministic project inventory and explicit traceabi
 - `status` inventories known artifacts, ADR records and diagnostics without inferring implementation progress.
 - `trace` validates manifest IDs and relationships, then reports requirement and verification coverage. Use `--strict` to fail on incomplete required links.
 - `map` renders a deterministic architecture/traceability graph in text or JSON.
-- `handoff` generates an evidence-linked implementation briefing for a coding agent and refuses to overwrite an existing handoff.
+- `handoff` generates an evidence-linked implementation briefing for a coding agent and replaces an existing one only with `--force`.
 - `impact` identifies potentially related artifacts and shortest declared relationship paths before a change; connectivity is not proof of semantic impact.
 
 See [Project status](docs/project-status.md), [Traceability](docs/traceability.md), [Architecture map](docs/architecture-map.md), [Change Impact Analysis](docs/impact-analysis.md), and [Implementation handoff](docs/implementation-handoff.md).
@@ -91,12 +91,12 @@ npx buildspec --version
 
 - `init` adds the agent instructions and `.architect/` workspace without overwriting existing files.
 - `doctor` diagnoses the workspace: it checks essential files and directories, validates `.architect/project.yaml` against the project schema, and runs deterministic architecture checks. It reports actionable errors, warnings and fixes (errors exit non-zero; warnings do not). Use `--format json` for automation.
-- `update` adds missing framework files while preserving customized files.
+- `update` adds missing framework files and refreshes ones you never edited; customized files are preserved.
 - `status` inventories project artifacts, decisions, and diagnostics; file presence is not progress evidence.
 - `trace` validates the optional traceability manifest and calculates coverage from valid explicit relationships only.
 - `map` shows the declared graph and connected groups; connectivity does not imply completion.
 - `impact` shows artifacts structurally connected to a selected ID and their shortest relationship paths; it does not claim semantic impact. It requires a valid optional traceability manifest.
-- `handoff` generates a new `.architect/implementation/HANDOFF.md` from validated configuration and explicit manifest records. It will not overwrite an existing file.
+- `handoff` generates a new `.architect/implementation/HANDOFF.md` from validated configuration and explicit manifest records. It replaces an existing generated handoff only with `--force`.
 
 ## Repository map
 
@@ -129,7 +129,7 @@ Agents may investigate and recommend. They must not silently approve their own c
 
 ## Project status
 
-**Version 0.8.0 — traceability checks that fail instead of passing when there is nothing, or something missing, to check.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 18 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
+**Version 0.9.0 — safer upgrades and easier adoption.** BuildSpec is an early open-source release; expect iteration on templates, workflows, schemas and integrations. It requires Node.js 22 or newer. It is engineering guidance, not a substitute for qualified security, legal or domain review.
 
 ## Contributing
 

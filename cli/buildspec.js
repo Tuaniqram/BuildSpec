@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cp, mkdir, readdir, readFile, stat } from "node:fs/promises";
+import { lstat, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -14,8 +14,9 @@ import { buildArchitectureMap } from "./lib/architecture-map.js";
 import { formatArchitectureMap } from "./lib/architecture-map-reporter.js";
 import { buildImpactAnalysis } from "./lib/impact-analysis.js";
 import { formatImpactReport } from "./lib/impact-reporter.js";
-import { generateImplementationHandoff } from "./lib/handoff-generator.js";
-import { workspaceMkdir, workspaceWriteFileExclusive } from "./lib/workspace-filesystem.js";
+import { HANDOFF_MARKER, generateImplementationHandoff } from "./lib/handoff-generator.js";
+import { resolveWorkspacePath, workspaceMkdir, workspaceWriteFileExclusive } from "./lib/workspace-filesystem.js";
+import { installFiles } from "./lib/workspace-install.js";
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = JSON.parse(await readFile(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -35,13 +36,13 @@ Usage:
   npx buildspec trace [directory] [--strict] [--format text|json]
   npx buildspec map [directory] [--format text|json]
   npx buildspec impact <artifact-id> [directory] [--format text|json]
-  npx buildspec handoff [directory] [--output path]
+  npx buildspec handoff [directory] [--output path] [--force]
   npx buildspec --version
 
 Commands:
   init      Add BuildSpec instructions, templates and project workspace.
   doctor    Diagnose the BuildSpec workspace and validate project configuration.
-  update    Add missing framework files without overwriting project edits.
+  update    Add missing framework files and refresh ones you never edited.
   status    Inventory project artifacts, decisions, and diagnostics.\n  trace     Validate explicit requirement-to-test traceability links.\n  map       Explore the declared architecture and traceability graph.\n  impact    Analyze declared artifacts connected to a selected artifact.\n  handoff   Generate a safe implementation handoff for a coding agent.
 
 Quick start:
@@ -95,47 +96,6 @@ async function exists(file) {
 }
 
 /**
- * Copy a file or recursively merge a directory, adding only missing files.
- * Existing files are deliberately never overwritten.
- */
-async function copyMissing(source, destination, relative = "") {
-  const sourceStat = await stat(source);
-
-  if (sourceStat.isDirectory()) {
-    await mkdir(destination, { recursive: true });
-    let added = 0;
-    const entries = await readdir(source, { withFileTypes: true });
-
-    for (const entry of entries) {
-      if (entry.isSymbolicLink()) {
-        console.log(`  ! Skipped symbolic link: ${path.join(relative, entry.name)}`);
-        continue;
-      }
-      added += await copyMissing(
-        path.join(source, entry.name),
-        path.join(destination, entry.name),
-        path.join(relative, entry.name)
-      );
-    }
-    return added;
-  }
-
-  if (await exists(destination)) {
-    const existing = await readFile(destination);
-    const incoming = await readFile(source);
-    if (!existing.equals(incoming)) {
-      console.log(`  ! Preserved modified file: ${relative}`);
-    }
-    return 0;
-  }
-
-  await mkdir(path.dirname(destination), { recursive: true });
-  await cp(source, destination);
-  console.log(`  + ${relative}`);
-  return 1;
-}
-
-/**
  * Parse arguments for init, doctor and update. Anything unrecognized is an
  * error, so an option is never mistaken for a directory name.
  */
@@ -163,11 +123,6 @@ function parseWorkspaceArgs(name, commandArgs, { allowFormat = false } = {}) {
 }
 
 async function runWorkspaceCommand(name, commandArgs, run, { allowFormat = false } = {}) {
-  if (commandArgs.includes("--help") || commandArgs.includes("-h")) {
-    help();
-    return;
-  }
-
   let options;
   try {
     options = parseWorkspaceArgs(name, commandArgs, { allowFormat });
@@ -196,17 +151,8 @@ async function init({ directory: target }) {
     [".architect/START_HERE.md", path.join(PACKAGE_ROOT, "templates", "project", "START_HERE.md")]
   ];
 
-  let added = 0;
-  for (const [relative, source] of entries) {
-    added += await copyMissing(source, path.join(target, relative), relative);
-  }
-
-  const projectConfig = path.join(target, ".architect", "project.yaml");
-  added += await copyMissing(
-    path.join(PACKAGE_ROOT, "templates", "project", "project.yaml"),
-    projectConfig,
-    ".architect/project.yaml"
-  );
+  entries.push([".architect/project.yaml", path.join(PACKAGE_ROOT, "templates", "project", "project.yaml")]);
+  const { added } = await installFiles(target, entries, { version: VERSION });
 
   console.log(`\nBuildSpec initialized in ${target}. Added ${added} files.`);
   console.log("\nWhat was created:");
@@ -539,11 +485,14 @@ async function impact(commandArgs) {
 function parseHandoffArgs(commandArgs) {
   let directory = ".";
   let output;
+  let force = false;
   let directorySeen = false;
 
   for (let index = 0; index < commandArgs.length; index += 1) {
     const argument = commandArgs[index];
-    if (argument === "--output") {
+    if (argument === "--force") {
+      force = true;
+    } else if (argument === "--output") {
       const value = commandArgs[index + 1];
       if (!value || value.startsWith("-")) {
         throw new Error('Expected --output to be followed by a workspace-relative path.');
@@ -563,7 +512,16 @@ function parseHandoffArgs(commandArgs) {
     }
   }
 
-  return { directory: path.resolve(process.cwd(), directory), output };
+  return { directory: path.resolve(process.cwd(), directory), output, force };
+}
+
+/** Overwrite only a regular file that BuildSpec itself generated. */
+async function replaceHandoff(directory, outputPath, content) {
+  const refuse = () => Object.assign(new Error("Not a generated handoff"), { code: "ENOTHANDOFF" });
+  if ((await lstat(path.join(directory, outputPath))).isSymbolicLink()) throw refuse();
+  const destination = await resolveWorkspacePath(directory, outputPath);
+  if (!(await readFile(destination, "utf8")).includes(HANDOFF_MARKER)) throw refuse();
+  await writeFile(destination, content, "utf8");
 }
 
 async function handoff(commandArgs) {
@@ -571,7 +529,7 @@ async function handoff(commandArgs) {
   try {
     options = parseHandoffArgs(commandArgs);
   } catch (error) {
-    console.error(`${error.message}\nUsage: npx buildspec handoff [directory] [--output path]`);
+    console.error(`${error.message}\nUsage: npx buildspec handoff [directory] [--output path] [--force]`);
     process.exitCode = 1;
     return;
   }
@@ -589,10 +547,17 @@ async function handoff(commandArgs) {
   try {
     const outputDirectory = path.posix.dirname(outputPath);
     if (outputDirectory !== ".") await workspaceMkdir(options.directory, outputDirectory);
-    await workspaceWriteFileExclusive(options.directory, outputPath, result.content);
+    try {
+      await workspaceWriteFileExclusive(options.directory, outputPath, result.content);
+    } catch (error) {
+      if (error.code !== "EEXIST" || !options.force) throw error;
+      await replaceHandoff(options.directory, outputPath, result.content);
+    }
   } catch (error) {
     if (error.code === "EEXIST") {
-      console.error(`Refusing to overwrite existing handoff: ${outputPath}`);
+      console.error(`Refusing to overwrite existing handoff: ${outputPath}. Pass --force to regenerate it.`);
+    } else if (error.code === "ENOTHANDOFF") {
+      console.error(`Refusing to overwrite ${outputPath}: it is not a handoff generated by BuildSpec.`);
     } else if (error.code === "EWORKSPACEBOUNDARY") {
       console.error(`Unsafe handoff output path: ${outputPath}. Use a normalized path inside the workspace.`);
     } else {
@@ -624,18 +589,20 @@ async function update({ directory: target }) {
     [".architect/START_HERE.md", path.join(PACKAGE_ROOT, "templates", "project", "START_HERE.md")]
   ];
 
-  let added = 0;
-  for (const [relative, source] of entries) {
-    added += await copyMissing(source, path.join(target, relative), relative);
-  }
+  const { added, updated } = await installFiles(target, entries, { version: VERSION, refresh: true });
 
-  console.log(`\nUpdate complete. Added ${added} missing files; existing files were preserved.`);
+  console.log(`\nUpdate complete. Added ${added} missing files and updated ${updated} unedited files; other existing files were preserved.`);
   console.log("Review upstream changes manually before adopting them over customized project files.");
 }
 
+const COMMANDS = ["init", "doctor", "update", "status", "trace", "map", "impact", "handoff"];
+
 if (command === "--version" || command === "-v") {
   console.log(VERSION);
-} else if (command === "help" || command === "--help" || command === "-h") {
+} else if (
+  command === "help" || command === "--help" || command === "-h" ||
+  (COMMANDS.includes(command) && args.slice(1).some((argument) => argument === "--help" || argument === "-h"))
+) {
   help();
 } else if (command === "init") {
   await runWorkspaceCommand("init", args.slice(1), init);
