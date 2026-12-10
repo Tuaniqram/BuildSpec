@@ -3,11 +3,12 @@ import { cp, mkdir, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { formatReport, runDiagnostics } from "./lib/workspace-diagnostics.js";
+import { buildDoctorReport, formatReport, runDiagnostics } from "./lib/workspace-diagnostics.js";
 import { collectProjectInventory, formatStatusReport } from "./lib/project-inventory.js";
 import { loadTraceabilityManifest } from "./lib/traceability-loader.js";
 import { analyzeTraceability } from "./lib/traceability-engine.js";
 import { formatTraceabilityReport } from "./lib/traceability-reporter.js";
+import { validateAnchors } from "./lib/anchor-validation.js";
 import { buildArchitectureMap } from "./lib/architecture-map.js";
 import { formatArchitectureMap } from "./lib/architecture-map-reporter.js";
 import { buildImpactAnalysis } from "./lib/impact-analysis.js";
@@ -20,8 +21,6 @@ const packageJson = JSON.parse(await readFile(path.join(PACKAGE_ROOT, "package.j
 const VERSION = packageJson.version;
 const args = process.argv.slice(2);
 const command = args[0] || "help";
-const targetArg = args[1] || ".";
-const target = path.resolve(process.cwd(), targetArg);
 
 function help() {
   console.log(`
@@ -29,7 +28,7 @@ BuildSpec ${VERSION} — Build with a blueprint.
 
 Usage:
   npx buildspec init [directory]
-  npx buildspec doctor [directory]
+  npx buildspec doctor [directory] [--format text|json]
   npx buildspec update [directory]
   npx buildspec status [directory] [--format text|json]
   npx buildspec trace [directory] [--strict] [--format text|json]
@@ -103,7 +102,54 @@ async function copyMissing(source, destination, relative = "") {
   return 1;
 }
 
-async function init() {
+/**
+ * Parse arguments for init, doctor and update. Anything unrecognized is an
+ * error, so an option is never mistaken for a directory name.
+ */
+function parseWorkspaceArgs(name, commandArgs, { allowFormat = false } = {}) {
+  let directory;
+  let format = "text";
+
+  for (let index = 0; index < commandArgs.length; index += 1) {
+    const argument = commandArgs[index];
+    if (allowFormat && (argument === "--format" || argument.startsWith("--format="))) {
+      format = argument === "--format" ? commandArgs[++index] : argument.slice("--format=".length);
+      if (!["text", "json"].includes(format)) {
+        throw new Error('Expected --format to be "text" or "json".');
+      }
+    } else if (argument.startsWith("-")) {
+      throw new Error(`Unknown ${name} option: ${argument}`);
+    } else if (directory === undefined) {
+      directory = argument;
+    } else {
+      throw new Error(`The ${name} command accepts only one directory argument.`);
+    }
+  }
+
+  return { directory: path.resolve(process.cwd(), directory || "."), format };
+}
+
+async function runWorkspaceCommand(name, commandArgs, run, { allowFormat = false } = {}) {
+  if (commandArgs.includes("--help") || commandArgs.includes("-h")) {
+    help();
+    return;
+  }
+
+  let options;
+  try {
+    options = parseWorkspaceArgs(name, commandArgs, { allowFormat });
+  } catch (error) {
+    const formatUsage = allowFormat ? " [--format text|json]" : "";
+    console.error(`${error.message}
+Usage: npx buildspec ${name} [directory]${formatUsage}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  await run(options);
+}
+
+async function init({ directory: target }) {
   await mkdir(target, { recursive: true });
 
   const entries = [
@@ -142,9 +188,9 @@ async function init() {
   console.log("\nGuides: https://github.com/Tuaniqram/BuildSpec/tree/main/docs");
 }
 
-async function doctor() {
-  const result = await runDiagnostics(target);
-  console.log(formatReport(result));
+async function doctor({ directory, format }) {
+  const result = await runDiagnostics(directory);
+  console.log(format === "json" ? JSON.stringify(buildDoctorReport(result), null, 2) : formatReport(result));
   process.exitCode = result.hasErrors ? 1 : 0;
 }
 
@@ -265,11 +311,18 @@ async function trace(commandArgs) {
       incomplete: false
     };
   } else {
-    result = { ...analyzeTraceability(loaded.data), configured: true };
+    const analysis = analyzeTraceability(loaded.data);
+    const anchorDiagnostics = await validateAnchors(options.directory, loaded.data);
+    result = {
+      ...analysis,
+      diagnostics: [...analysis.diagnostics, ...anchorDiagnostics],
+      anchors_unresolved: anchorDiagnostics.length,
+      configured: true
+    };
   }
 
   console.log(options.format === "json" ? JSON.stringify(result, null, 2) : formatTraceabilityReport(result));
-  if (result.has_errors || (options.strict && result.incomplete)) {
+  if (result.has_errors || (options.strict && (result.incomplete || result.anchors_unresolved > 0))) {
     process.exitCode = 1;
   }
 }
@@ -507,7 +560,7 @@ async function handoff(commandArgs) {
   console.log(`Implementation handoff created: ${outputPath}`);
 }
 
-async function update() {
+async function update({ directory: target }) {
   if (!(await exists(path.join(target, ".architect")))) {
     console.error("No .architect workspace found. Run: npx buildspec init");
     process.exitCode = 1;
@@ -540,11 +593,11 @@ if (command === "--version" || command === "-v") {
 } else if (command === "help" || command === "--help" || command === "-h") {
   help();
 } else if (command === "init") {
-  await init();
+  await runWorkspaceCommand("init", args.slice(1), init);
 } else if (command === "doctor") {
-  await doctor();
+  await runWorkspaceCommand("doctor", args.slice(1), doctor, { allowFormat: true });
 } else if (command === "update") {
-  await update();
+  await runWorkspaceCommand("update", args.slice(1), update);
 } else if (command === "status") {
   await status(args.slice(1));
 } else if (command === "trace") {

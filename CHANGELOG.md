@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — Stricter CLI for automation
+
+- Fix `init`, `doctor` and `update` treating an option as a directory name: `buildspec init --help` created a workspace in a folder named `--help`. `--help`/`-h` now print help.
+- **Behavior change:** these three commands now exit 1 on unknown options or extra arguments, which were previously ignored or used as the directory.
+- Add `buildspec doctor --format json` with a versioned report. Text output and exit codes are unchanged.
+- `trace` now checks `anchor` values on Markdown sources and reports `TRACE_UNKNOWN_ANCHOR` warnings; the JSON report adds `anchors_unresolved`.
+- **Behavior change:** `trace --strict` now exits non-zero for an unresolved anchor. Normal mode does not.
+- Manifest and project schema versions are unchanged. No new dependencies or migrations.
+
 ## 0.6.2 — Trusted publishing release
 
 - First release published through npm Trusted Publishing (OIDC) with provenance after validating the publisher connection.

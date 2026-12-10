@@ -348,6 +348,26 @@ function formatDiagnostic(diagnostic) {
   return lines;
 }
 
+/** Versioned machine-readable form of a doctor run. File contents are never included. */
+export function buildDoctorReport(result) {
+  const count = (severity) => result.diagnostics.filter((entry) => entry.severity === severity).length;
+  return {
+    schema_version: 1,
+    report_type: "doctor",
+    workspace: result.target,
+    configuration: result.configValid ? "valid" : result.configInvalid ? "invalid" : "not_checked",
+    summary: {
+      errors: count(SEVERITY.ERROR),
+      warnings: count(SEVERITY.WARNING),
+      info: count(SEVERITY.INFO)
+    },
+    checks: result.checks.map((check) => ({ label: check.label, status: check.status, detail: check.detail ?? null })),
+    required_files: result.fileResults.map((file) => ({ path: display(file.relative), state: file.state })),
+    diagnostics: result.diagnostics,
+    has_errors: result.hasErrors
+  };
+}
+
 export function formatReport(result) {
   const lines = ["BuildSpec Doctor", `Target: ${result.target}`, "", "Checks"];
 
