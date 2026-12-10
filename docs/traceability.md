@@ -32,7 +32,7 @@ Each record requires:
 - `id`: stable, category-specific identifier.
 - `title`: short human-readable name.
 - `source`: path to an existing regular file, relative to the workspace root.
-- `anchor`: optional human-readable heading or source location.
+- `anchor`: optional human-readable heading or source location. `trace` checks it for Markdown sources (see [Anchor checks](#anchor-checks)).
 
 | Category | Identifier format | Example |
 |---|---|---|
@@ -115,6 +115,12 @@ A symbolic link whose canonical target remains inside the workspace is allowed. 
 
 Schema version 1 is independent of the BuildSpec package version and `.architect/project.yaml` configuration schema version.
 
+## Anchor checks
+
+For `.md` and `.markdown` sources, `trace` looks for the anchor among the document's heading text, GitHub-style heading slugs, `{#custom}` IDs and HTML `id`/`name` attributes. Matching ignores case and leading `#` characters (quote such values in YAML). Headings inside fenced code blocks do not count. Anchors on other file types are not checked.
+
+An unmatched anchor is a `TRACE_UNKNOWN_ANCHOR` warning. The JSON report counts these in `anchors_unresolved`.
+
 ## Interpretation
 
 A manifest link is a traceability claim recorded by the project team, not proof of semantic correctness. A `satisfied_by` link does not prove that a requirement is fully satisfied. A `verified_by` link does not prove that a test was executed or passed. Those distinctions are preserved in traceability reports.
@@ -143,6 +149,6 @@ Verification coverage is:
 
 Broken relationships never count toward coverage. An empty category is `N/A`, not 100%. Components without implementation tasks and tasks without test links are also reported.
 
-Normal mode exits non-zero for manifest or relationship errors. Incomplete links are warnings and do not fail normal mode. `--strict` additionally exits non-zero when any requirement lacks a valid component link or any task lacks a valid test link. An absent manifest is reported as not configured and exits successfully because traceability is optional.
+Normal mode exits non-zero for manifest or relationship errors. Incomplete links are warnings and do not fail normal mode. `--strict` additionally exits non-zero when any requirement lacks a valid component link, any task lacks a valid test link, or any Markdown anchor is unresolved. An absent manifest is reported as not configured and exits successfully because traceability is optional.
 
 JSON output uses top-level `schema_version: 1` for the report contract and `manifest_schema_version` for the manifest contract. Coverage is a structural measure of explicit links; it does not prove semantic satisfaction, implementation completion, or test execution.
