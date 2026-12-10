@@ -5,10 +5,11 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { buildDoctorReport, formatReport, runDiagnostics } from "./lib/workspace-diagnostics.js";
 import { collectProjectInventory, formatStatusReport } from "./lib/project-inventory.js";
-import { loadTraceabilityManifest } from "./lib/traceability-loader.js";
+import { TRACEABILITY_MANIFEST_PATH, loadTraceabilityManifest } from "./lib/traceability-loader.js";
 import { analyzeTraceability } from "./lib/traceability-engine.js";
 import { formatTraceabilityReport } from "./lib/traceability-reporter.js";
 import { validateAnchors } from "./lib/anchor-validation.js";
+import { checkTraceContent } from "./lib/trace-checks.js";
 import { buildArchitectureMap } from "./lib/architecture-map.js";
 import { formatArchitectureMap } from "./lib/architecture-map-reporter.js";
 import { buildImpactAnalysis } from "./lib/impact-analysis.js";
@@ -50,6 +51,38 @@ Quick start:
 
 Documentation: https://github.com/Tuaniqram/BuildSpec
 `);
+}
+
+async function isDirectory(directory) {
+  try {
+    return (await stat(directory)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Refuse a directory that does not exist, so a typo never reads as an empty
+ * project. A directory without a workspace is allowed but called out on
+ * stderr, which keeps JSON on stdout parseable.
+ */
+async function checkTarget(directory) {
+  if (!(await isDirectory(directory))) {
+    console.error(`Directory not found: ${directory}`);
+    process.exitCode = 1;
+    return false;
+  }
+  if (await isDirectory(path.join(directory, ".architect"))) return true;
+
+  let ancestor = path.dirname(directory);
+  while (ancestor !== path.dirname(ancestor) && !(await isDirectory(path.join(ancestor, ".architect")))) {
+    ancestor = path.dirname(ancestor);
+  }
+  const hint = (await isDirectory(path.join(ancestor, ".architect")))
+    ? `The nearest one is in ${ancestor}; run the command there or pass that directory.`
+    : "Run `npx buildspec init` to create one.";
+  console.error(`No BuildSpec workspace (.architect/) in ${directory}. ${hint}`);
+  return true;
 }
 
 async function exists(file) {
@@ -236,6 +269,7 @@ async function status(commandArgs) {
     return;
   }
 
+  if (!(await checkTarget(options.directory))) return;
   const result = await collectProjectInventory(options.directory);
   console.log(options.format === "json" ? JSON.stringify(result, null, 2) : formatStatusReport(result));
   if (["invalid", "unreadable"].includes(result.project.configuration)) {
@@ -288,6 +322,7 @@ async function trace(commandArgs) {
     return;
   }
 
+  if (!(await checkTarget(options.directory))) return;
   const loaded = await loadTraceabilityManifest(options.directory);
   let result;
   if (loaded.status === "missing") {
@@ -300,6 +335,10 @@ async function trace(commandArgs) {
       has_errors: false,
       incomplete: false
     };
+    if (options.strict) {
+      console.error(`--strict requires a traceability manifest at ${TRACEABILITY_MANIFEST_PATH}.`);
+      process.exitCode = 1;
+    }
   } else if (loaded.status !== "valid") {
     result = {
       schema_version: 1,
@@ -313,16 +352,19 @@ async function trace(commandArgs) {
   } else {
     const analysis = analyzeTraceability(loaded.data);
     const anchorDiagnostics = await validateAnchors(options.directory, loaded.data);
+    const content = await checkTraceContent(options.directory, loaded.data);
     result = {
       ...analysis,
-      diagnostics: [...analysis.diagnostics, ...anchorDiagnostics],
+      diagnostics: [...analysis.diagnostics, ...anchorDiagnostics, ...content.undeclared, ...content.advisories],
       anchors_unresolved: anchorDiagnostics.length,
+      requirements_undeclared: content.undeclared.length,
       configured: true
     };
   }
 
   console.log(options.format === "json" ? JSON.stringify(result, null, 2) : formatTraceabilityReport(result));
-  if (result.has_errors || (options.strict && (result.incomplete || result.anchors_unresolved > 0))) {
+  const strictFailure = result.incomplete || result.anchors_unresolved > 0 || result.requirements_undeclared > 0;
+  if (result.has_errors || (options.strict && strictFailure)) {
     process.exitCode = 1;
   }
 }
@@ -369,6 +411,7 @@ async function map(commandArgs) {
     return;
   }
 
+  if (!(await checkTarget(options.directory))) return;
   const loaded = await loadTraceabilityManifest(options.directory);
   let result;
   if (loaded.status === "missing") {
@@ -444,6 +487,7 @@ async function impact(commandArgs) {
     return;
   }
 
+  if (!(await checkTarget(options.directory))) return;
   const loaded = await loadTraceabilityManifest(options.directory);
   let result;
   if (loaded.status === "missing") {
@@ -532,6 +576,7 @@ async function handoff(commandArgs) {
     return;
   }
 
+  if (!(await checkTarget(options.directory))) return;
   const result = await generateImplementationHandoff(options.directory);
   if (result.status !== "valid") {
     console.error("BuildSpec could not generate the implementation handoff:");

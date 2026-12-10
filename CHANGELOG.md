@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 — No false passes
+
+- **Behavior change:** `trace --strict` now fails when there is no traceability manifest.
+- **Behavior change:** `status`, `trace`, `map`, `impact` and `handoff` fail on a directory that does not exist.
+- A directory without `.architect/` now produces a note on stderr naming the nearest workspace above it.
+- `trace` warns about requirements declared in requirements documents but missing from the manifest, empty artifact sources, and components governed by rejected, superseded or deprecated decisions. The JSON report adds `requirements_undeclared`.
+- **Behavior change:** `trace --strict` fails on requirements missing from the manifest.
+- The PRD template numbers requirements `REQ-001`, matching the manifest. Existing workspaces keep their copy of the template.
+- Schema versions are unchanged. No new dependencies or migrations.
+
 ## 0.7.0 — Stricter CLI for automation
 
 - Fix `init`, `doctor` and `update` treating an option as a directory name: `buildspec init --help` created a workspace in a folder named `--help`. `--help`/`-h` now print help.
