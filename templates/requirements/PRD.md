@@ -8,9 +8,9 @@
 ### In scope
 ### Out of scope
 ## Functional requirements
-Assign stable IDs (FR-001...).
+Assign stable IDs (REQ-001...) and start each requirement's heading, list item or table row with its ID. The traceability manifest uses the same IDs.
 ## Non-functional requirements
-Assign stable IDs (NFR-001...) and measurable targets where possible.
+Continue the same REQ numbering and give measurable targets where possible.
 ## Business rules
 ## Data and integrations
 ## Constraints and dependencies

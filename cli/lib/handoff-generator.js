@@ -13,7 +13,7 @@ function escapeMarkdown(value) {
   return String(value ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }
 
-function parseDecisionMetadata(content) {
+export function parseDecisionMetadata(content) {
   const metadata = {};
   for (const line of content.split(/\r?\n/)) {
     const match = line.match(/^\s*-\s*([A-Za-z][A-Za-z /-]*?)\s*:\s*(.*)$/);

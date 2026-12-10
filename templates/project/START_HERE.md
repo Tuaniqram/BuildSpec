@@ -50,7 +50,7 @@ When your project has stable requirements, components, decisions, implementation
 1. Copy `.architect/templates/project/traceability.yaml` to `.architect/traceability/traceability.yaml`.
 2. Add artifact records with stable IDs and workspace-root-relative source paths.
 3. Add explicit relationships only when the team has established them.
-4. Run `npx buildspec trace`; use `--strict` when incomplete requirement or verification links should fail validation.
+4. Run `npx buildspec trace`; in CI use `--strict`, which fails on a missing manifest, incomplete requirement or verification links, unresolved anchors and requirements the manifest omits.
 5. Run `npx buildspec map` to inspect the declared graph.
 
 The manifest is optional. Do not create artificial records just to make coverage appear complete. A link is not proof that a requirement is satisfied or a test has passed.
