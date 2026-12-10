@@ -1,3 +1,4 @@
+import { parseDecisionMetadata } from "./adr-metadata.js";
 import { workspaceReadFile, workspaceReaddir, workspaceStat } from "./workspace-filesystem.js";
 import path from "node:path";
 import { SEVERITY } from "./severity.js";
@@ -108,20 +109,6 @@ function adrIdFromFilename(name) {
 
 function adrLabel(id) {
   return `ADR-${id.padStart(3, "0")}`;
-}
-
-function parseMetadata(content) {
-  const metadata = {};
-  for (const line of content.split(/\r?\n/)) {
-    const match = line.match(/^\s*-\s*([A-Za-z][A-Za-z /-]*?)\s*:\s*(.*)$/);
-    if (match) {
-      const key = match[1].trim().toLowerCase().replace(/\s+/g, " ");
-      if (!(key in metadata)) {
-        metadata[key] = match[2].trim();
-      }
-    }
-  }
-  return metadata;
 }
 
 function parseSections(content) {
@@ -299,7 +286,7 @@ async function checkDecisions(target, diagnostics) {
       continue;
     }
 
-    const metadata = parseMetadata(content);
+    const metadata = parseDecisionMetadata(content);
     const sections = parseSections(content);
     const status = normalize(metadata.status);
 

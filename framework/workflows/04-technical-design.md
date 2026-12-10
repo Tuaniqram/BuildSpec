@@ -30,3 +30,8 @@ Obtain review for authentication boundaries, sensitive data flows, destructive m
 
 ## Completion criteria
 Implementation can proceed against stable, reviewable contracts without inventing critical data or interface behaviour.
+
+## BuildSpec checks
+Run `npx buildspec doctor` to find missing data, API, security and deployment designs.
+
+These checks confirm structure only. They do not replace the approval gate.

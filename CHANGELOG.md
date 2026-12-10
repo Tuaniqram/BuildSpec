@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0 — Adoption and upgrades
+
+- **Breaking:** require Node.js 22 or newer. Node 18 and 20 are past end of life.
+- **Behavior change:** `update` now replaces files under `.architect/framework/`, `templates/`, `schemas/` and `integrations/` that you never edited. Edited files and project files are still preserved.
+- `init` and `update` record installed files in `.architect/.buildspec-installed.json`. Workspaces created earlier have nothing replaced on their first update.
+- Line-ending differences no longer report a file as modified.
+- `doctor` warns when `AGENTS.md` never points to `.architect/`.
+- Decision records may use bold fields such as `**Status:** accepted`. Fields inside fenced code are ignored.
+- `--help` works on every command, and `handoff --force` regenerates a generated handoff.
+- Workflows name the BuildSpec checks to run.
+- CI tests Node 22 and 24 on Linux and Windows.
+
 ## 0.8.0 — No false passes
 
 - **Behavior change:** `trace --strict` now fails when there is no traceability manifest.

@@ -17,7 +17,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Install dependencies
         run: npm ci
       - name: Validate framework structure and release metadata
@@ -123,11 +123,12 @@ jobs:
           "$cli" doctor "$tmp/project"
 
   node-matrix:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        node-version: ["18", "20", "22"]
+        os: [ubuntu-latest, windows-latest]
+        node-version: ["22", "24"]
     steps:
       - uses: actions/checkout@v7
       - name: Set up Node.js ${{ matrix.node-version }}

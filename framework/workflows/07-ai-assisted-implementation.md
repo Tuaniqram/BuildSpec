@@ -34,3 +34,8 @@ Use coding agents to implement approved work while preserving engineering contro
 
 ## Completion criteria
 The task meets its acceptance criteria, relevant checks have been run, and all deviations are visible to the reviewer.
+
+## BuildSpec checks
+Before a change, run `npx buildspec impact <artifact-id>` to see what is connected to it, and `npx buildspec handoff --force` to refresh the agent briefing. After it, run the project's tests and `npx buildspec trace --strict`. The impact, handoff refresh and trace steps need a traceability manifest.
+
+These checks confirm structure only. They do not replace the approval gate.

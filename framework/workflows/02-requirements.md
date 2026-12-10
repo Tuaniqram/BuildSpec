@@ -29,3 +29,8 @@ The project owner or authorized stakeholder approves scope, priorities and accep
 
 ## Completion criteria
 Each in-scope requirement is understandable, testable and traceable to a stakeholder need or documented constraint.
+
+## BuildSpec checks
+Number requirements `REQ-001` onward and set `project.stage` in `.architect/project.yaml`. Run `npx buildspec doctor`.
+
+These checks confirm structure only. They do not replace the approval gate.

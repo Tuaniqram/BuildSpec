@@ -29,3 +29,8 @@ The project owner approves material scope, sequencing or cost changes. Tasks mus
 
 ## Completion criteria
 Each task is independently understandable, verifiable and traceable to an approved requirement or technical decision.
+
+## BuildSpec checks
+To track coverage, copy `.architect/templates/project/traceability.yaml` to `.architect/traceability/traceability.yaml`, record the requirements, components, decisions, tasks and tests, then run `npx buildspec trace --strict`.
+
+These checks confirm structure only. They do not replace the approval gate.
